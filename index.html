@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogo de Damas</title>
-<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com três temas (madeira sobre feltro verde, mármore com latão e porcelana azul). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite. No modo contra o computador, a IA NOVA aparece como uma esfera holográfica de partículas que comenta a partida com voz ou legenda. Também chamado de checkers ou draughts.">
+<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com quatro temas (madeira sobre feltro verde, mármore com latão, porcelana azul e boteco, com tampinhas de garrafa numa mesa de bar amarela). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite. No modo contra o computador, a IA NOVA aparece como uma esfera holográfica de partículas que comenta a partida com voz ou legenda. Também chamado de checkers ou draughts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  jogo de mesa, caloroso e caprichado
    IDEA   um tabuleiro de madeira de verdade sobre a mesa de feltro do clube
@@ -62,6 +62,25 @@ h1{font-weight:800;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacin
 .l{background-image:var(--sqL)}
 .d{background-image:var(--sqD);cursor:pointer}
 :root[data-skin=porcelain] .l{background:var(--sqL)}
+:root[data-skin=boteco]{--ink:#fbf1dc;--mute:#cdbf9f;--acc:#fff0b0;--accInk:#2a1a08;--gold:#ffcf3f;--crown:#ffd54a;--card:rgba(24,14,6,.62);--line:rgba(255,214,120,.16);--segOn:#f2c230;--segInk:#2a1a08;
+--page:radial-gradient(80% 55% at 50% -8%,rgba(255,196,96,.42),rgba(255,196,96,0) 65%),repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,rgba(0,0,0,0) 2px 54px),repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,rgba(0,0,0,0) 2px 54px),linear-gradient(180deg,#2f5a45,#1c382b 70%,#15291f);--pageEnd:#15291f;
+--frame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .9' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .17 0 0 0 0 .05 2.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23f)'/%3E%3C/svg%3E"),linear-gradient(145deg,#f8d24c,#eab52a 55%,#cf9415);--frameEdge:#7a4e05;
+--sqL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .4' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .06 1.4 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23f)'/%3E%3C/svg%3E"),linear-gradient(160deg,#f6cd4a,#e8b42a);
+--sqD:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .35' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .6 0 0 0 0 .58 1.3 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23f)'/%3E%3C/svg%3E"),linear-gradient(160deg,#211b17,#141110);
+--num:rgba(255,226,140,.6);--lastc:rgba(255,240,176,.16);
+--pw:transparent;--pwS:none;--pb:transparent;--pbS:none;
+--capW:radial-gradient(circle at 35% 28%,rgba(255,255,255,.9),rgba(255,255,255,0) 32%),radial-gradient(circle,#f1f2f3 0 40%,#b9bdc2 42%,#e9ebee 47%,#a3a8ae 62%,#eceef0 70%,#7d838a 100%);
+--capB:radial-gradient(circle at 35% 28%,rgba(255,255,255,.6),rgba(255,255,255,0) 30%),radial-gradient(circle,#e23a32 0 33%,#f5e6c8 34% 36%,#d7302a 37% 42%,#9e1a16 44%,#d4342c 52%,#8c1410 64%,#c22a23 72%,#6e0e0b 100%)}
+:root[data-skin=boteco] h1{font-family:'Permanent Marker',Rubik,cursive;font-weight:400;letter-spacing:.01em;color:#ffe08a;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+:root[data-skin=boteco] .pc{inset:10%;filter:drop-shadow(0 3px 1.5px rgba(0,0,0,.6))}
+:root[data-skin=boteco] .pc::before{left:0;top:0;width:100%;height:100%;border-radius:0;opacity:1;clip-path:polygon(50.0% 0.0%,56.8% 5.0%,64.7% 2.2%,69.7% 9.0%,78.2% 8.7%,80.9% 16.6%,89.1% 18.8%,89.4% 27.2%,96.5% 31.7%,94.4% 39.9%,99.9% 46.3%,95.4% 53.4%,98.7% 61.1%,92.4% 66.6%,93.3% 75.0%,85.6% 78.4%,84.0% 86.7%,75.6% 87.6%,71.7% 95.0%,63.4% 93.5%,57.5% 99.4%,50.0% 95.5%,42.5% 99.4%,36.6% 93.5%,28.3% 95.0%,24.4% 87.6%,16.0% 86.7%,14.4% 78.4%,6.7% 75.0%,7.6% 66.6%,1.3% 61.1%,4.6% 53.4%,0.1% 46.3%,5.6% 39.9%,3.5% 31.7%,10.6% 27.3%,10.9% 18.8%,19.1% 16.6%,21.8% 8.7%,30.3% 9.0%,35.3% 2.2%,43.2% 5.0%)}
+:root[data-skin=boteco] .pc.w::before{background:var(--capW)}
+:root[data-skin=boteco] .pc.b::before{background:var(--capB)}
+:root[data-skin=boteco] .pc.k::after{inset:27%;background:#3a2a10}
+:root[data-skin=boteco] .pc.b.k::after{background:#ffe08a}
+:root[data-skin=boteco] .dot.w{background:var(--capW);clip-path:polygon(50.0% 0.0%,56.8% 5.0%,64.7% 2.2%,69.7% 9.0%,78.2% 8.7%,80.9% 16.6%,89.1% 18.8%,89.4% 27.2%,96.5% 31.7%,94.4% 39.9%,99.9% 46.3%,95.4% 53.4%,98.7% 61.1%,92.4% 66.6%,93.3% 75.0%,85.6% 78.4%,84.0% 86.7%,75.6% 87.6%,71.7% 95.0%,63.4% 93.5%,57.5% 99.4%,50.0% 95.5%,42.5% 99.4%,36.6% 93.5%,28.3% 95.0%,24.4% 87.6%,16.0% 86.7%,14.4% 78.4%,6.7% 75.0%,7.6% 66.6%,1.3% 61.1%,4.6% 53.4%,0.1% 46.3%,5.6% 39.9%,3.5% 31.7%,10.6% 27.3%,10.9% 18.8%,19.1% 16.6%,21.8% 8.7%,30.3% 9.0%,35.3% 2.2%,43.2% 5.0%)}
+:root[data-skin=boteco] .dot.b{background:var(--capB);clip-path:polygon(50.0% 0.0%,56.8% 5.0%,64.7% 2.2%,69.7% 9.0%,78.2% 8.7%,80.9% 16.6%,89.1% 18.8%,89.4% 27.2%,96.5% 31.7%,94.4% 39.9%,99.9% 46.3%,95.4% 53.4%,98.7% 61.1%,92.4% 66.6%,93.3% 75.0%,85.6% 78.4%,84.0% 86.7%,75.6% 87.6%,71.7% 95.0%,63.4% 93.5%,57.5% 99.4%,50.0% 95.5%,42.5% 99.4%,36.6% 93.5%,28.3% 95.0%,24.4% 87.6%,16.0% 86.7%,14.4% 78.4%,6.7% 75.0%,7.6% 66.6%,1.3% 61.1%,4.6% 53.4%,0.1% 46.3%,5.6% 39.9%,3.5% 31.7%,10.6% 27.3%,10.9% 18.8%,19.1% 16.6%,21.8% 8.7%,30.3% 9.0%,35.3% 2.2%,43.2% 5.0%)}
+:root[data-skin=boteco] .frame{border-radius:10px}
 :root[data-skin=porcelain] .d{background:var(--sqD);background-size:800% 800%;background-position:calc(var(--x)*100%/7) calc(var(--y)*100%/7)}
 .d:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;z-index:3}
 .last{box-shadow:inset 0 0 0 999px var(--lastc)}
@@ -164,7 +183,7 @@ button.act:disabled{opacity:.4;cursor:default}
 .seg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(0,0,0,.28);padding:4px;border-radius:10px}
 .seg button{flex:1 1 auto;min-height:44px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:500 15px Rubik,system-ui,sans-serif;cursor:pointer;padding:0 8px}
 .seg[data-opt=level] button{font-size:14px;padding:0 4px}
-.seg[data-opt=skin]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg[data-opt=skin]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg[data-opt=skin] button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;font-size:14px}
 .seg[data-opt=skin] .sw{margin:0;width:18px;height:18px}
 .seg button:hover{background:rgba(255,255,255,.08)}
@@ -173,6 +192,7 @@ button.act:disabled{opacity:.4;cursor:default}
 .sw.wood{background:linear-gradient(135deg,#e6cc9c 50%,#74441f 50%)}
 .sw.marble{background:linear-gradient(135deg,#efece6 50%,#24262a 50%)}
 .sw.porcelain{background:linear-gradient(135deg,#f4f6fb 50%,#1f4fa3 50%)}
+.sw.boteco{background:radial-gradient(circle,#e23a32 0 45%,#f2c230 47%)}
 .seg button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .opts.p2 .cpu-only{display:none}
 .loghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px}
@@ -249,7 +269,7 @@ button.link:focus-visible{outline:2px solid var(--acc)}
         <div class="row cpu-only"><span>Você joga de</span><div class="seg" data-opt="human"><button type="button" data-v="w">Brancas</button><button type="button" data-v="b">Pretas</button></div></div>
         <div class="row cpu-only"><span>Nível</span><div class="seg" data-opt="level"><button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Médio</button><button type="button" data-v="3">Difícil</button><button type="button" data-v="4">Mestre</button></div></div>
         <div class="row cpu-only"><span>Fala da IA</span><div class="seg" data-opt="voice"><button type="button" data-v="voz">Voz</button><button type="button" data-v="legenda">Legenda</button><button type="button" data-v="off">Desligada</button></div></div>
-        <div class="row"><span>Tema</span><div class="seg" data-opt="skin"><button type="button" data-v="wood"><i class="sw wood"></i>Madeira</button><button type="button" data-v="marble"><i class="sw marble"></i>Mármore</button><button type="button" data-v="porcelain"><i class="sw porcelain"></i>Porcelana</button></div></div>
+        <div class="row"><span>Tema</span><div class="seg" data-opt="skin"><button type="button" data-v="wood"><i class="sw wood"></i>Madeira</button><button type="button" data-v="marble"><i class="sw marble"></i>Mármore</button><button type="button" data-v="porcelain"><i class="sw porcelain"></i>Porcelana</button><button type="button" data-v="boteco"><i class="sw boteco"></i>Boteco</button></div></div>
         <div class="row"><span>Som</span><div class="seg" data-opt="sound"><button type="button" data-v="on">Ligado</button><button type="button" data-v="off">Desligado</button></div></div>
       </div>
       <div class="btns">
@@ -492,7 +512,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
 let S,hist=[],sel=null,anim=null,hint=null,busy=false,busyMsg='',reqId=0;
 let review=null,posStates=[],resultOpen=false,offer=null,flash='',flashT=null;
 let cfg={mode:'cpu',human:'w',level:2,sound:'on',skin:'wood',voice:'voz'};
-const SKINS=['wood','marble','porcelain'];
+const SKINS=['wood','marble','porcelain','boteco'];
 let stats={};
 const NET={ok:!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&!/COLE/.test(window.FIREBASE_CONFIG.apiKey)),db:null,fb:null,id:null,code:null,color:null,room:null,seq:-1,unsub:null,pres:null,busy:false,err:'',name:'',pendingCode:'',sig:''};
 const online=()=>cfg.mode==='online';
@@ -526,7 +546,10 @@ function snd(kind){
   const a=audio();if(!a)return;
   try{
     const t=a.currentTime+.01;
-    if(kind==='move'){tone(210,t,.09,'sine',.35);knock(t,.3);}
+    const tin=cfg.skin==='boteco';
+    if(kind==='move'&&tin){tone(2300,t,.06,'triangle',.09);tone(3400,t+.004,.09,'sine',.05);tone(260,t,.05,'sine',.2);knock(t,.22);}
+    else if(kind==='cap'&&tin){[0,.07].forEach((d,i)=>{tone(2100+i*500,t+d,.07,'triangle',.09);tone(3200,t+d+.004,.1,'sine',.05);knock(t+d,.3-i*.08);});}
+    else if(kind==='move'){tone(210,t,.09,'sine',.35);knock(t,.3);}
     else if(kind==='cap'){tone(150,t,.13,'triangle',.4);knock(t,.45);knock(t+.06,.25);}
     else if(kind==='king')[523,659,784].forEach((f,i)=>tone(f,t+i*.08,.2,'triangle',.16));
     else if(kind==='win')[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.32,'triangle',.16));
