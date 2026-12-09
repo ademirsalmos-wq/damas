@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogo de Damas</title>
-<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com três temas (madeira sobre feltro verde, mármore com latão e porcelana azul). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite. Também chamado de checkers ou draughts.">
+<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com três temas (madeira sobre feltro verde, mármore com latão e porcelana azul). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite. No modo contra o computador, a IA NOVA aparece como uma esfera holográfica de partículas que comenta a partida com voz ou legenda. Também chamado de checkers ou draughts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -192,6 +192,12 @@ button.act.ghost.warn{color:var(--gold);border-color:var(--gold)}
 .turn>p{flex:1 1 150px}
 .offer{display:flex;gap:8px;width:100%}
 .offer .act{flex:1}
+.ai{position:relative;padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,#0d2340 0%,#06101f 60%,#030810 100%);border-color:rgba(110,200,255,.25);box-shadow:inset 0 0 40px rgba(80,170,255,.12)}
+.ai canvas{display:block;width:100%;height:210px}
+.aiName{position:absolute;left:14px;top:12px;display:flex;flex-direction:column;line-height:1.2}
+.aiName b{font-size:13px;letter-spacing:.2em;color:#cfeaff;font-weight:700}
+.aiName span{font-size:12px;color:#7fa9cc}
+.aiSay{margin:0;min-height:46px;padding:10px 16px 14px;color:#dff2ff;font-size:15px;line-height:1.4;text-align:center;border-top:1px solid rgba(110,200,255,.15);text-shadow:0 0 12px rgba(110,200,255,.45)}
 .net{display:grid;gap:10px}
 .net .nt{font-size:17px;font-weight:700}
 .net label{font-size:13px;color:var(--mute);margin-bottom:-4px}
@@ -223,6 +229,11 @@ button.link.warn{color:var(--gold)}
 button.link:focus-visible{outline:2px solid var(--acc)}
 </style>
     <aside class="panel">
+      <div class="card ai" id="aiCard" hidden>
+        <canvas id="aiCanvas" aria-hidden="true"></canvas>
+        <div class="aiName"><b>NOVA</b><span id="aiLvl">nível Médio</span></div>
+        <p class="aiSay" id="aiSay" aria-live="polite"></p>
+      </div>
       <div class="card turn" id="turn" aria-live="polite"></div>
       <div class="card score">
         <div><i class="dot w"></i><p style="margin:0"><strong id="nw">12</strong><span>brancas em jogo</span></p></div>
@@ -237,6 +248,7 @@ button.link:focus-visible{outline:2px solid var(--acc)}
         <div class="row"><span>Modo</span><div class="seg" data-opt="mode"><button type="button" data-v="cpu">Contra o computador</button><button type="button" data-v="2p">2 jogadores</button><button type="button" data-v="online" id="modeOnline" hidden>Online</button></div></div>
         <div class="row cpu-only"><span>Você joga de</span><div class="seg" data-opt="human"><button type="button" data-v="w">Brancas</button><button type="button" data-v="b">Pretas</button></div></div>
         <div class="row cpu-only"><span>Nível</span><div class="seg" data-opt="level"><button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Médio</button><button type="button" data-v="3">Difícil</button><button type="button" data-v="4">Mestre</button></div></div>
+        <div class="row cpu-only"><span>Fala da IA</span><div class="seg" data-opt="voice"><button type="button" data-v="voz">Voz</button><button type="button" data-v="legenda">Legenda</button><button type="button" data-v="off">Desligada</button></div></div>
         <div class="row"><span>Tema</span><div class="seg" data-opt="skin"><button type="button" data-v="wood"><i class="sw wood"></i>Madeira</button><button type="button" data-v="marble"><i class="sw marble"></i>Mármore</button><button type="button" data-v="porcelain"><i class="sw porcelain"></i>Porcelana</button></div></div>
         <div class="row"><span>Som</span><div class="seg" data-opt="sound"><button type="button" data-v="on">Ligado</button><button type="button" data-v="off">Desligado</button></div></div>
       </div>
@@ -479,7 +491,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
 
 let S,hist=[],sel=null,anim=null,hint=null,busy=false,busyMsg='',reqId=0;
 let review=null,posStates=[],resultOpen=false,offer=null,flash='',flashT=null;
-let cfg={mode:'cpu',human:'w',level:2,sound:'on',skin:'wood'};
+let cfg={mode:'cpu',human:'w',level:2,sound:'on',skin:'wood',voice:'voz'};
 const SKINS=['wood','marble','porcelain'];
 let stats={};
 const NET={ok:!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&!/COLE/.test(window.FIREBASE_CONFIG.apiKey)),db:null,fb:null,id:null,code:null,color:null,room:null,seq:-1,unsub:null,pres:null,busy:false,err:'',name:'',pendingCode:'',sig:''};
@@ -537,6 +549,7 @@ function record(){
   const o=S.over==='draw'?'d':me?(S.over===me?'w':'l'):(S.over==='w'?'w':'l');
   stats[k]=stats[k]||{w:0,l:0,d:0};stats[k][o]++;
   S.rec={k,o};saveStats();
+  if(cfg.mode==='cpu')AI.ended(o);
   setTimeout(()=>snd(o==='d'?'draw':(me&&o==='l')?'lose':'win'),380);
 }
 function unrecord(st){
@@ -598,12 +611,14 @@ async function play(m){
 
 async function maybeCpu(){
   if(!isCpuTurn()||busy)return;
-  busy=true;busyMsg='Pensando…';drawPanel();
+  busy=true;busyMsg='Pensando…';drawPanel();AI.thinking(true);
   const t0=Date.now();
   const {id,r}=await ask('pick',cfg.level);
   await wait(Math.max(0,400-(Date.now()-t0)));
-  if(id!==reqId)return;
-  if(r){const ok=await play(r);if(!ok)return;}
+  if(id!==reqId){AI.thinking(false);return;}
+  const wk=r?S.board[r.path[0][0]][r.path[0][1]].k:0;
+  AI.thinking(false);
+  if(r){const ok=await play(r);if(!ok)return;AI.cpuMoved(r,wk);}
   busy=false;render();
 }
 
@@ -710,6 +725,7 @@ function drawPanel(){
   $('modeOnline').hidden=!NET.ok;
   drawNet();
   document.documentElement.dataset.skin=cfg.skin;
+  AI.panel();
   const o=$('opts');
   o.classList.toggle('p2',!cpu);
   o.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(bt=>bt.setAttribute('aria-pressed',String(String(cfg[sg.dataset.opt])===bt.dataset.v))));
@@ -772,6 +788,7 @@ function finish(m){
   const wasKing=S.board[m.path[0][0]][m.path[0][1]].k;
   hist.push(JSON.stringify(S));apply(S,m);sel=null;offer=null;
   if(online())netPush(m);
+  if(cfg.mode==='cpu')AI.humanMoved(m,wasKing);
   render();moveSounds(m,wasKing);
 }
 function act(sq,dragged){
@@ -1177,8 +1194,209 @@ function netBoot(){
 }
 
 
+
+// ---- NOVA: a IA do modo computador (esfera holográfica + falas) ----
+const AI=(()=>{
+  const cv=$('aiCanvas'),card=$('aiCard'),sayEl=$('aiSay'),ctx=cv.getContext('2d');
+  const LINES={
+    start:{a:['Olá! Vamos jogar? Prometo pegar leve.','Pronto quando você estiver. Boa sorte!','Partida nova. Adoro o começo: tudo é possível.'],b:['Sistema pronto. Sua jogada.','Iniciando partida. As primeiras dez mil posições já estão calculadas.','Vamos ver do que você é capaz.']},
+    think:{a:['Deixa eu pensar…','Hmm, deixa eu ver…'],b:['Analisando.','Calculando variantes.','Processando.']},
+    cpuMove:{a:['Vou por aqui.','Essa parece boa.','Sua vez!'],b:['Feito.','Sua vez.','Lance executado.']},
+    cpuCap1:{a:['Essa eu peguei!','Desculpa, tive que capturar.'],b:['Uma a menos.','Captura obrigatória. Para você.']},
+    cpuCapN:{a:['Uau, uma sequência! Nem eu acredito.','Opa, levei {n} de uma vez!'],b:['{n} peças. Sinto muito.','Sequência de {n}. Previsível.','Golpe de {n}. Estava calculado.']},
+    cpuKing:{a:['Virei dama! Agora eu voo.','Olha só, uma dama!'],b:['Dama. A partir de agora, o tabuleiro é meu.','Promoção concluída.']},
+    humCap1:{a:['Boa! Essa eu não vi.','Ai! Bem jogado.'],b:['Hmm. Anotado.','Uma peça. Irrelevante… por enquanto.']},
+    humCapN:{a:['Que golpe! Você é bom nisso.','Uau, {n} peças! Me ensina?'],b:['{n} peças. Essa eu não esperava.','Interessante. Recalculando.']},
+    humKing:{a:['Parabéns pela dama!','Uma dama sua… cuidado comigo!'],b:['Sua dama não vai durar.','Dama adversária detectada.']},
+    ahead:{a:['Acho que estou na frente. Não desista!','Tá ficando difícil pra você, hein?'],b:['Vantagem confirmada.','Matematicamente, esta partida está decidida.','Você ainda pode desistir com dignidade.']},
+    behind:{a:['Você está jogando muito bem!','Estou em apuros… alguém me ajuda?'],b:['Recalculando…','Isso não estava nos meus cálculos.','Situação inesperada. Ajustando estratégia.']},
+    hint:{a:['Pedindo dica? Sem problema!','Também uso ajuda às vezes.'],b:['Pedindo ajuda à máquina. Curioso.','A dica não vai te salvar.']},
+    undo:{a:['Tudo bem, volta e tenta de novo.','Arrependeu? Eu deixo.'],b:['Voltando atrás? Eu lembro de tudo.','Desfazer não apaga a minha memória.']},
+    drawNo:{a:['Ainda não! Vamos jogar mais um pouco.','Empate agora? Tá cedo!'],b:['Recusado. Eu jogo para vencer.','Negativo.']},
+    drawYes:{a:['Combinado, empate justo!','Aceito! Boa partida.'],b:['Aceito. Desta vez.','Empate registrado.']},
+    win:{a:['Ganhei! Mas foi divertido. Vamos de novo?','Vitória minha! Revanche?'],b:['Fim de jogo. Resultado dentro do previsto.','Vitória. Como calculado.','Agradeço a partida. Foi… previsível.']},
+    lose:{a:['Você venceu! Parabéns, de verdade!','Perdi! Você joga muito.'],b:['Derrota. Isso não vai se repetir.','Impossível… você venceu.','Parabéns. Registrei esse erro para nunca mais cometê-lo.']},
+    draw:{a:['Empate! Ninguém perde.','Empatamos. Foi equilibrado!'],b:['Empate. Aceitável.','Equilíbrio perfeito.']},
+    resign:{a:['Ah, desistiu? Na próxima vai!'],b:['Decisão sensata.']},
+    idle:{a:['Sem pressa, tô te esperando.','Pensando bastante, hein?'],b:['Eu tenho todo o tempo do mundo.','Cada segundo que passa, eu calculo mais.']},
+    voice:{a:['Voz ligada! Agora a gente conversa.'],b:['Módulo de voz ativado.']}
+  };
+  const tone=()=>cfg.level>=3?'b':'a';
+  const lastLine={};
+  let lastSay=0,lastAct=Date.now(),idleSaid=false,balState='even';
+  let thinking=false,speaking=false,speakEnd=0,amp=0,ampT=0,mood=[110,200,255],moodT=[110,200,255];
+  let full='',shown=0,typeStart=0,typeDur=0;
+
+  // ---- voz do navegador ----
+  const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+  let voice=null;
+  function pickVoice(){
+    if(!synth)return;
+    const vs=synth.getVoices().filter(v=>/^pt(-|_)?BR/i.test(v.lang)||/portugu/i.test(v.name));
+    const pref=vs.find(v=>/google/i.test(v.name))||vs.find(v=>/francisca|antonio|thalita|daniel|luciana|maria/i.test(v.name))||vs[0];
+    voice=pref||null;
+  }
+  if(synth){pickVoice();synth.addEventListener?.('voiceschanged',pickVoice);}
+  const canSpeak=()=>!!(synth&&cfg.voice==='voz');
+
+  function say(ev,prio,data){
+    if(cfg.mode!=='cpu'||cfg.voice==='off')return;
+    const now=Date.now();
+    if(!prio&&now-lastSay<7000)return;
+    const list=(LINES[ev]||{})[tone()];if(!list)return;
+    let opts=list.filter(l=>l!==lastLine[ev]);if(!opts.length)opts=list;
+    let line=opts[Math.floor(Math.random()*opts.length)];lastLine[ev]=line;
+    if(data&&data.n)line=line.replace('{n}',data.n);
+    lastSay=now;
+    full=line;shown=0;typeStart=now;typeDur=Math.max(700,line.length*48);
+    sayEl.textContent='';
+    speaking=true;speakEnd=now+typeDur+400;
+    if(canSpeak()){
+      try{
+        synth.cancel();
+        const u=new SpeechSynthesisUtterance(line);
+        u.lang='pt-BR';if(voice)u.voice=voice;
+        const P={1:[1.15,1.03],2:[1,1],3:[.88,.97],4:[.72,.93]}[cfg.level]||[1,1];
+        u.pitch=P[0];u.rate=P[1];
+        u.onboundary=()=>{ampT=1;};
+        u.onstart=()=>{speaking=true;speakEnd=Infinity;};
+        u.onend=u.onerror=()=>{speakEnd=Date.now()+150;};
+        synth.speak(u);
+      }catch(_){}
+    }
+  }
+  const chance=(p,ev,data,prio)=>{if(Math.random()<p)say(ev,prio,data);};
+  const mat=c=>{let n=0;for(const row of S.board)for(const p of row)if(p&&p.c===c)n+=p.k?3:1;return n;};
+  function checkBalance(){
+    const cpuC=other(cfg.human),bal=mat(cpuC)-mat(cfg.human);
+    const st=bal>=2?'ahead':bal<=-2?'behind':'even';
+    moodT=st==='ahead'?[150,225,255]:st==='behind'?[255,170,110]:[110,200,255];
+    if(st!==balState){balState=st;if(st!=='even')say(st,1);}
+  }
+
+  // ---- esfera de partículas ----
+  const NP=560,G=Math.PI*(3-Math.sqrt(5)),PTS=[];
+  for(let i=0;i<NP;i++){const y=1-2*(i+.5)/NP,r=Math.sqrt(1-y*y),th=i*G;PTS.push([Math.cos(th)*r,y,Math.sin(th)*r,Math.random()*6.28]);}
+  let W=0,H=0,dpr=1,rot=0,last=performance.now(),raf=0;
+  function size(){
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  }
+  const ro=new ResizeObserver(size);ro.observe(cv);
+  function frame(now){
+    raf=0;
+    if(card.hidden||document.hidden)return;
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    const t=now/1000,still=reduce;
+    // fala: amplitude
+    const talking=speaking&&Date.now()<speakEnd;
+    if(!talking)speaking=false;
+    if(talking&&!canSpeak())ampT=Math.max(ampT,.35+Math.random()*.55);
+    if(talking&&canSpeak()&&Math.random()<.18)ampT=Math.max(ampT,.4+Math.random()*.5);
+    amp+=((talking?ampT:0)-amp)*.25;ampT*=.88;
+    // legenda letra por letra
+    if(full&&shown<full.length){shown=Math.min(full.length,Math.ceil(full.length*(Date.now()-typeStart)/typeDur));sayEl.textContent=full.slice(0,shown);}
+    for(let i=0;i<3;i++)mood[i]+=(moodT[i]-mood[i])*.04;
+    const col='rgb('+mood.map(Math.round).join(',')+')';
+    rot+=dt*(still?.05:thinking?1.6:.35);
+    const cx=W/2,cy=H/2-6,R=Math.min(W,H)*.3,tilt=.38;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.globalCompositeOperation='lighter';
+    // brilho de fundo
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*2.1);
+    g.addColorStop(0,'rgba('+mood.map(Math.round).join(',')+','+(.16+amp*.18+(thinking?.08:0))+')');g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // anéis orbitais
+    ctx.lineWidth=1;
+    for(let k=0;k<3;k++){
+      const a=rot*(k%2?-.6:.8)+k*2.1,rr=R*(1.28+k*.13);
+      ctx.strokeStyle=col;ctx.globalAlpha=.22-k*.04+amp*.15;
+      ctx.setLineDash(k===1?[4,10]:k===2?[1,6]:[]);
+      ctx.beginPath();ctx.ellipse(cx,cy,rr,rr*(.22+.1*k),.5*k-.4+(still?0:Math.sin(t*.3+k)*.15),0,Math.PI*2);ctx.stroke();
+      // satélite em cada anel
+      ctx.setLineDash([]);ctx.globalAlpha=.8;ctx.fillStyle=col;
+      const sx=cx+Math.cos(a)*rr,sy=cy+Math.sin(a)*rr*(.22+.1*k);
+      ctx.beginPath();ctx.arc(sx,sy,1.8,0,7);ctx.fill();
+    }
+    ctx.setLineDash([]);
+    // partículas da esfera
+    const ca=Math.cos(rot),sa=Math.sin(rot),ct=Math.cos(tilt),st2=Math.sin(tilt);
+    ctx.fillStyle=col;
+    for(const p of PTS){
+      let x=p[0]*ca-p[2]*sa,z=p[0]*sa+p[2]*ca,y=p[1];
+      const y2=y*ct-z*st2;z=y*st2+z*ct;y=y2;
+      const d=1+.035*Math.sin(t*1.6+p[3])+(thinking?.05*Math.sin(t*9+p[3]*2):0)+amp*.22*Math.sin(t*16+p[3]*3+y*4);
+      const per=2.8/(2.8-z);
+      const px=cx+x*R*d*per,py=cy+y*R*d*per,dep=(z+1)/2;
+      ctx.globalAlpha=.12+.78*dep;
+      const s=.6+1.5*dep;
+      ctx.fillRect(px-s/2,py-s/2,s,s);
+    }
+    // núcleo
+    const cr=R*(.28+amp*.25+(thinking?.06*Math.sin(t*8):0));
+    const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,cr*2.2);
+    cg.addColorStop(0,'rgba(255,255,255,'+(.75+amp*.25)+')');cg.addColorStop(.25,'rgba('+mood.map(Math.round).join(',')+',.55)');cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha=1;ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,cr*2.2,0,7);ctx.fill();
+    // onda de voz embaixo
+    ctx.strokeStyle=col;ctx.globalAlpha=.55;ctx.lineWidth=1.4;ctx.beginPath();
+    const wy=H-16,ww=Math.min(W*.7,260);
+    for(let i=0;i<=60;i++){const u=i/60,x=cx-ww/2+u*ww,env=Math.sin(u*Math.PI);ctx.lineTo(x,wy+Math.sin(u*28+t*18)*env*(1+amp*13)*(talking?1:.25));}
+    ctx.stroke();
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+    // fala parada: avisa quando você demora
+    if(cfg.mode==='cpu'&&!S.over&&!busy&&!isCpuTurn()&&!idleSaid&&Date.now()-lastAct>28000){idleSaid=true;say('idle');}
+    kick();
+  }
+  function kick(){if(!raf&&!card.hidden&&!document.hidden)raf=requestAnimationFrame(frame);}
+  document.addEventListener('visibilitychange',()=>{last=performance.now();kick();});
+  document.addEventListener('pointerdown',()=>{lastAct=Date.now();},{capture:true});
+
+  return {
+    panel(){
+      const show=cfg.mode==='cpu';
+      card.hidden=!show;
+      sayEl.hidden=cfg.voice==='off';
+      $('aiLvl').textContent='nível '+LVNAME[cfg.level];
+      if(show){if(!W)size();kick();}
+      else if(synth)synth.cancel();
+    },
+    start(){balState='even';moodT=[110,200,255];idleSaid=false;lastAct=Date.now();say('start',1);},
+    thinking(on){thinking=on;if(on&&cfg.level>=3)chance(.15,'think');},
+    cpuMoved(m,wasKing){
+      if(!m)return;
+      const z=m.path[m.path.length-1],p=S.board[z[0]][z[1]];
+      idleSaid=false;lastAct=Date.now();
+      if(!wasKing&&p&&p.k)say('cpuKing',1);
+      else if(m.caps.length>=2)say('cpuCapN',1,{n:m.caps.length});
+      else if(m.caps.length===1)chance(.5,'cpuCap1');
+      else chance(.12,'cpuMove');
+      checkBalance();
+    },
+    humanMoved(m,wasKing){
+      const z=m.path[m.path.length-1],p=S.board[z[0]][z[1]];
+      lastAct=Date.now();
+      if(!wasKing&&p&&p.k)say('humKing',1);
+      else if(m.caps.length>=2)say('humCapN',1,{n:m.caps.length});
+      else if(m.caps.length===1)chance(.6,'humCap1');
+      checkBalance();
+    },
+    ended(o){
+      if(cfg.mode!=='cpu')return;
+      moodT=o==='l'?[120,235,255]:o==='w'?[255,120,110]:[170,200,230];
+      if(o==='d')say('draw',1);
+      else if(o==='w')say('lose',1);
+      else say(S.why==='resign'?'resign':'win',1);
+    },
+    say,
+    voiceChanged(){if(synth)synth.cancel();sayEl.hidden=cfg.voice==='off';if(cfg.voice==='voz')say('voice',1);},
+    stop(){if(synth)synth.cancel();full='';sayEl.textContent='';speaking=false;}
+  };
+})();
+
 // ---- Botões ----
-function newGame(){cancel();S=initial();hist=[];sel=null;review=null;posStates=[];resultOpen=false;render();}
+function newGame(){cancel();S=initial();hist=[];sel=null;review=null;posStates=[];resultOpen=false;render();if(cfg.mode==='cpu')AI.start();}
 $('reset').addEventListener('click',newGame);
 $('rAgain').addEventListener('click',()=>{if(online())netRematch();else newGame();});
 $('rReview').addEventListener('click',()=>goReview(Infinity));
@@ -1196,6 +1414,7 @@ $('undo').addEventListener('click',()=>{
   // contra o computador, volta até a sua última vez de jogar
   do{S=JSON.parse(hist.pop());}while(cfg.mode==='cpu'&&hist.length&&S.turn!==cfg.human);
   sel=null;resultOpen=false;render();
+  if(cfg.mode==='cpu'&&Math.random()<.7)AI.say('undo',1);
 });
 
 $('hintBtn').addEventListener('click',async()=>{
@@ -1204,6 +1423,7 @@ $('hintBtn').addEventListener('click',async()=>{
   const {id,r}=await ask('pick',3);
   if(id!==reqId)return;
   busy=false;hint=r?r.path:null;render();
+  if(cfg.mode==='cpu'&&Math.random()<.7)AI.say('hint',1);
 });
 
 $('drawBtn').addEventListener('click',async()=>{
@@ -1220,8 +1440,8 @@ $('drawBtn').addEventListener('click',async()=>{
   // r é a vantagem de quem vai jogar (você); o computador aceita se não estiver na frente
   // aceita se não estiver na frente; no começo da partida só aceita se estiver perdendo
   const adv=typeof r==='number'?-r:999,early=(S.log||[]).length<20;
-  if(adv<=25&&(!early||adv<-60)){S.over='draw';S.why='agreed';}
-  else setFlash(early&&adv<=25?'O computador recusou: ainda é cedo':'O computador recusou o empate');
+  if(adv<=25&&(!early||adv<-60)){S.over='draw';S.why='agreed';AI.say('drawYes',1);}
+  else{setFlash(early&&adv<=25?'O computador recusou: ainda é cedo':'O computador recusou o empate');AI.say('drawNo',1);}
   render();
 });
 $('turn').addEventListener('click',e=>{
@@ -1260,6 +1480,8 @@ $('opts').addEventListener('click',e=>{
   cfg[key]=key==='level'?Number(bt.dataset.v):bt.dataset.v;
   if(key==='sound'){drawPanel();save();if(cfg.sound==='on')snd('move');return;}
   if(key==='skin'){drawPanel();save();return;}
+  if(key==='voice'){drawPanel();save();AI.voiceChanged();return;}
+  if(key==='mode'||key==='level')AI.stop();
   if(key==='mode'&&wasOnline!==online()){
     if(wasOnline){
       // saiu do online: volta para a partida local que estava salva
@@ -1299,12 +1521,13 @@ function start(data){
   if(d&&d.S&&d.S.board){S=d.S;hist=Array.isArray(d.hist)?d.hist:[];}else{S=initial();hist=[];}
   if(!Array.isArray(S.log))S.log=[];
   if(!S.reps||typeof S.reps!=='object')S.reps={};
-  if(d&&d.cfg&&(d.cfg.mode==='cpu'||d.cfg.mode==='2p'||(d.cfg.mode==='online'&&NET.ok)))cfg={mode:d.cfg.mode,human:d.cfg.human==='b'?'b':'w',level:[1,2,3,4].includes(d.cfg.level)?d.cfg.level:2,sound:d.cfg.sound==='off'?'off':'on',skin:SKINS.includes(d.cfg.skin)?d.cfg.skin:'wood'};
+  if(d&&d.cfg&&(d.cfg.mode==='cpu'||d.cfg.mode==='2p'||(d.cfg.mode==='online'&&NET.ok)))cfg={mode:d.cfg.mode,human:d.cfg.human==='b'?'b':'w',level:[1,2,3,4].includes(d.cfg.level)?d.cfg.level:2,sound:d.cfg.sound==='off'?'off':'on',skin:SKINS.includes(d.cfg.skin)?d.cfg.skin:'wood',voice:['voz','legenda','off'].includes(d.cfg.voice)?d.cfg.voice:'voz'};
   loadStats();
   if(data&&data.stats&&!Object.keys(stats).length)stats=data.stats;
   if(S.over&&!S.rec)S.rec={k:'',o:''};
   if(online()){S=initial();hist=[];}
   render();
+  if(cfg.mode==='cpu'&&!(S.log||[]).length&&!S.over)AI.start();
   netBoot();
 }
 window.claude?.hot?.snapshot?.(()=>({S,hist,cfg,stats}));
