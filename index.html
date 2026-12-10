@@ -237,6 +237,11 @@ button.act.ghost.warn{color:var(--gold);border-color:var(--gold)}
 .turn>p{flex:1 1 150px}
 .offer{display:flex;gap:8px;width:100%}
 .offer .act{flex:1}
+.netmini{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.netmini b{display:block;font-size:16px}
+.netmini span{display:block;font-size:13px;color:var(--mute)}
+.netmini .act{flex:0 0 auto;padding:0 18px}
+.dtabs button{padding:0 4px}
 .tnew{display:grid;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
 .tnew b{font-size:16px}
 .tnew>span{font-size:13px;color:var(--mute);margin-top:-6px}
@@ -337,7 +342,7 @@ button.link:focus-visible{outline:2px solid var(--acc)}
         <div class="loghead"><b id="tallyTitle">Placar</b><button class="link" id="zero" type="button">Zerar</button></div>
         <div class="tl"><div class="me"><strong id="t1">0</strong><span id="l1">Você</span></div><div><strong id="t2">0</strong><span id="l2">Computador</span></div><div><strong id="t3">0</strong><span>Empates</span></div></div>
       </div>
-      <div class="card net" id="net" hidden></div>
+      <div class="card netmini" id="netMini" hidden></div>
       <div class="btns">
         <button class="act" id="undo" type="button">Desfazer</button>
         <button class="act gold" id="hintBtn" type="button">Dica</button>
@@ -386,6 +391,9 @@ button.link:focus-visible{outline:2px solid var(--acc)}
 .ai canvas{grid-row:1/3;width:84px;height:84px}
 .aiName{position:static;flex-direction:row;gap:8px;align-items:baseline;padding:10px 12px 0 0}
 .aiSay{min-height:0;padding:2px 12px 10px 0;border-top:0;text-align:left;font-size:14px}
+.qbtn{width:34px;height:34px;right:calc(clamp(12px,2.4vw,20px) + 2px);bottom:calc(clamp(12px,2.4vw,20px) + 2px)}
+.qbtn svg{width:19px;height:19px}
+.qpop{bottom:calc(clamp(12px,2.4vw,20px) + 44px)}
 }
 .rules p{margin:0;color:var(--mute);max-width:60ch}
 .rules p b{color:var(--ink);font-weight:500}
@@ -396,7 +404,7 @@ button.link:focus-visible{outline:2px solid var(--acc)}
   <div class="dback" data-close></div>
   <div class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <div class="dhead"><b id="dTitle">Configurações</b><button type="button" class="dx" data-close aria-label="Fechar">×</button></div>
-    <div class="dtabs" role="tablist"><button type="button" role="tab" data-tab="modo">Modo</button><button type="button" role="tab" data-tab="visual">Aparência</button><button type="button" role="tab" data-tab="regras">Regras</button></div>
+    <div class="dtabs" role="tablist"><button type="button" role="tab" data-tab="modo">Modo</button><button type="button" role="tab" data-tab="online" id="tabOnline" hidden>Online</button><button type="button" role="tab" data-tab="visual">Aparência</button><button type="button" role="tab" data-tab="regras">Regras</button></div>
     <div class="dbody">
       <div class="opts" id="opts">
         <div class="pane" data-pane="modo">
@@ -405,6 +413,7 @@ button.link:focus-visible{outline:2px solid var(--acc)}
           <div class="row cpu-only"><span>Nível</span><div class="seg" data-opt="level"><button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Médio</button><button type="button" data-v="3">Difícil</button><button type="button" data-v="4">Mestre</button></div></div>
           <div class="row cpu-only"><span>Fala da IA</span><div class="seg" data-opt="voice"><button type="button" data-v="voz">Voz</button><button type="button" data-v="legenda">Legenda</button><button type="button" data-v="off">Desligada</button></div></div>
         </div>
+        <div class="pane" data-pane="online"><div class="net" id="net" hidden></div></div>
         <div class="pane" data-pane="visual">
           <div class="row"><span>Tema</span><div class="seg" data-opt="skin"><button type="button" data-v="wood"><i class="sw wood"></i>Madeira</button><button type="button" data-v="marble"><i class="sw marble"></i>Mármore</button><button type="button" data-v="porcelain"><i class="sw porcelain"></i>Porcelana</button><button type="button" data-v="boteco"><i class="sw boteco"></i>Boteco</button></div></div>
           <div class="row"><span>Som</span><div class="seg" data-opt="sound"><button type="button" data-v="on">Ligado</button><button type="button" data-v="off">Desligado</button></div></div>
@@ -884,6 +893,8 @@ function drawPanel(){
   $('reset').disabled=on;
   $('modeOnline').hidden=!NET.ok;
   drawNet();
+  drawNetMini();
+  $('tabOnline').hidden=!NET.ok;
   drawQuick();
   drawBracket();
   document.documentElement.dataset.skin=cfg.skin;
@@ -1122,8 +1133,16 @@ function netName(){
   return n;
 }
 
+// Passa para o modo online guardando a partida local
+function ensureOnline(){
+  if(online())return;
+  save();cancel();AI.stop();
+  cfg.mode='online';S=initial();hist=[];sel=null;review=null;posStates=[];resultOpen=false;NET.sig='';
+  render();
+}
 async function netCreate(){
   const name=netName();if(!name)return;
+  ensureOnline();
   NET.busy=true;NET.err='';drawPanel();
   if(!await netInit()){NET.busy=false;drawPanel();return;}
   try{
@@ -1237,8 +1256,9 @@ function drawQuick(){
 }
 function netOnRoom(room){
   if(!room){NET.err='A sala foi encerrada';netLeave();render();return;}
-  const prevOffer=NET.room&&NET.room.offer;
+  const prevOffer=NET.room&&NET.room.offer,wasReady=netReady();
   NET.room=room;
+  if(!wasReady&&netReady()&&!$('drawer').hidden)setTimeout(()=>openDrawer(false),250);
   const p=room.players||{};
   const col=p.w===NET.id?'w':p.b===NET.id?'b':null;
   if(!col){NET.err='Você não está mais nesta sala';netLeave();render();return;}
@@ -1385,6 +1405,7 @@ function tMakeRooms(made){
 }
 async function tCreate(){
   const name=netName();if(!name)return;
+  ensureOnline();
   T.busy=true;T.err='';NET.err='';drawNet();
   if(!await netInit()){T.busy=false;drawNet();return;}
   try{
@@ -1528,8 +1549,8 @@ function drawBracket(){
 // Cartão do modo online no painel (só redesenha quando algo muda, para não apagar o que você digita)
 function drawNet(){
   const box=$('net');
-  box.hidden=!online();
-  if(!online())return;
+  box.hidden=!NET.ok;
+  if(!NET.ok)return;
   let sig,h;
   const tSig=JSON.stringify([T.code,T.data,T.err,T.busy,T.size]);
   if(!NET.code&&!T.code){
@@ -1587,6 +1608,7 @@ async function netJoinAny(code){
   code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==6){NET.err='O código tem 6 letras e números';NET.sig='';drawPanel();return;}
   if(!netName())return;
+  ensureOnline();
   NET.busy=true;NET.err='';T.err='';drawNet();
   if(!await netInit()){NET.busy=false;drawNet();return;}
   let isT=false;
@@ -1626,11 +1648,11 @@ function netBoot(){
   if(tcode){
     cfg.mode='online';NET.pendingCode=tcode.toUpperCase();
     if(NET.name)tJoin(NET.pendingCode);
-    else{NET.err='Digite seu nome e clique em Entrar';render();}
+    else{NET.err='Digite seu nome e clique em Entrar';render();setTimeout(openOnline,50);}
   }else if(code){
     cfg.mode='online';NET.pendingCode=code.toUpperCase();
     if(NET.name)netJoin(NET.pendingCode);
-    else{NET.err='Digite seu nome e clique em Entrar';render();}
+    else{NET.err='Digite seu nome e clique em Entrar';render();setTimeout(openOnline,50);}
   }else if(cfg.mode==='online'&&NET.name){
     if(savedT)tJoin(savedT);
     else if(saved){NET.pendingCode=saved;netJoin(saved);}
@@ -1978,10 +2000,25 @@ $('anal').addEventListener('click',e=>{
 $('rvAnal').addEventListener('click',startAnalysis);
 $('rAnal').addEventListener('click',()=>{goReview(Infinity);startAnalysis();});
 
+// ---- Faixa do online no painel ----
+function drawNetMini(){
+  const box=$('netMini'),show=online()&&NET.ok;
+  box.hidden=!show;if(!show)return;
+  let t,sub;
+  if(NET.code){t=(inTournRoom()?'Partida do torneio ':'Sala ')+NET.code;sub=netReady()?esc(oppName())+(oppOnline()?' · online':' · offline'):'Esperando adversário';}
+  else if(T.code){t='Torneio '+T.code;sub=T.data?(T.data.status==='lobby'?T.data.players.length+' de '+T.data.size+' jogadores':T.data.status==='done'?'Encerrado':'Em andamento'):'Carregando…';}
+  else{t='Jogo online';sub='Crie uma sala ou entre com um código';}
+  const sig=t+'|'+sub+'|'+(NET.code||T.code||'');
+  if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  box.innerHTML='<div><b>'+esc(t)+'</b><span>'+sub+'</span></div><button type="button" class="act" data-mini>'+(NET.code||T.code?'Detalhes':'Abrir')+'</button>';
+}
+$('netMini').addEventListener('click',e=>{if(e.target.closest('[data-mini]'))openOnline();});
+
 // ---- Configurações (engrenagem) ----
 let dTab='modo';
-try{const t=localStorage.getItem('damas-guia');if(['modo','visual','regras'].includes(t))dTab=t;}catch(_){}
+try{const t=localStorage.getItem('damas-guia');if(['modo','online','visual','regras'].includes(t))dTab=t;}catch(_){}
 function setTab(t){
+  if(t==='online'&&!NET.ok)t='modo';
   dTab=t;try{localStorage.setItem('damas-guia',t);}catch(_){}
   document.querySelectorAll('#drawer [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   document.querySelectorAll('#drawer [data-pane]').forEach(p=>{p.hidden=p.dataset.pane!==t;});
@@ -1992,6 +2029,7 @@ function openDrawer(on){
   if(on){setTab(dTab);const b=document.querySelector('#drawer [data-tab="'+dTab+'"]');if(b)b.focus({preventScroll:true});}
   else $('gearBtn').focus({preventScroll:true});
 }
+function openOnline(){setTab('online');openDrawer(true);}
 $('gearBtn').addEventListener('click',()=>openDrawer(true));
 $('drawer').addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))openDrawer(false);
@@ -2093,7 +2131,7 @@ $('opts').addEventListener('click',e=>{
   if(key==='skin'){drawPanel();save();return;}
   if(key==='voice'){drawPanel();save();AI.voiceChanged();return;}
   if(key==='mode'||key==='level')AI.stop();
-  if(key==='mode')setTimeout(()=>openDrawer(false),180);
+  if(key==='mode'){if(online())setTab('online');else setTimeout(()=>openDrawer(false),180);}
   if(key==='mode'&&wasOnline!==online()){
     if(wasOnline){
       // saiu do online: volta para a partida local que estava salva
