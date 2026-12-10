@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogo de Damas</title>
-<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com quatro temas (madeira sobre feltro verde, mármore com latão, porcelana azul e boteco, com tampinhas de garrafa numa mesa de bar amarela). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite. No modo contra o computador, a IA NOVA aparece como uma esfera holográfica de partículas que comenta a partida com voz ou legenda. Também chamado de checkers ou draughts.">
+<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com quatro temas (madeira sobre feltro verde, mármore com latão, porcelana azul e boteco, com tampinhas de garrafa numa mesa de bar amarela). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Depois da partida, a análise mostra a precisão de cada jogador e marca golpes, imprecisões e erros, com o melhor lance destacado. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite. No modo contra o computador, a IA NOVA aparece como uma esfera holográfica de partículas que comenta a partida com voz ou legenda. Também chamado de checkers ou draughts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -120,6 +120,24 @@ h1{font-weight:800;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacin
 .review{display:flex;align-items:center;gap:6px;padding:8px}
 .review .act{flex:0 0 44px;font-size:20px;padding:0}
 .review #rvExit{flex:0 0 auto;font-size:15px;padding:0 14px}
+.rclose{width:100%;margin-top:8px}
+.review #rvAnal{flex:0 0 auto;font-size:15px;padding:0 14px}
+.anal{display:grid;gap:12px}
+.anal .at{font-size:17px;font-weight:700}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.acol{display:grid;gap:2px;align-content:start}
+.aname{display:flex;align-items:center;gap:8px;font-size:15px}
+.aname .dot{width:20px;height:20px}
+.acol strong{font-size:34px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.asub{font-size:13px;color:var(--mute)}
+.achips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.achips span{font-size:13px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);white-space:nowrap}
+.anote{margin:0;font-size:15px;color:var(--ink);line-height:1.5}
+.abar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.abar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.mk{font-style:normal;font-weight:700;margin-left:3px;font-size:13px}
+.m-brill{color:#5fd8ff}.m-best{color:#8fe388}.m-good{color:var(--mute)}.m-inacc{color:#f2c45a}.m-mistake{color:#ff9a4d}.m-blunder{color:#ff6b6b}.m-forced{color:var(--mute)}
+.log .cur .mk{color:inherit}
 .review span{flex:1;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <div class="wrap">
@@ -139,8 +157,9 @@ h1{font-weight:800;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacin
               <div><strong id="rLeft">0</strong><span>peças no tabuleiro</span></div>
               <div><strong id="rRecord">0</strong><span id="rRecLbl">placar</span></div>
             </div>
-            <div class="rbtns"><button type="button" class="act main" id="rAgain">Revanche</button><button type="button" class="act" id="rReview">Rever partida</button></div>
-            <div class="rbtns"><button type="button" class="act" id="rCopy">Copiar partida</button><button type="button" class="act" id="rClose">Ver tabuleiro</button></div>
+            <div class="rbtns"><button type="button" class="act main" id="rAgain">Revanche</button><button type="button" class="act gold" id="rAnal">Analisar partida</button></div>
+            <div class="rbtns"><button type="button" class="act" id="rReview">Rever partida</button><button type="button" class="act" id="rCopy">Copiar partida</button></div>
+            <button type="button" class="act ghost rclose" id="rClose">Ver tabuleiro</button>
           </div>
         </div>
       </div>
@@ -150,8 +169,10 @@ h1{font-weight:800;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacin
         <span id="rvPos">Início da partida</span>
         <button type="button" class="act" data-rv="next" aria-label="Próximo lance">›</button>
         <button type="button" class="act" data-rv="last" aria-label="Final">»</button>
+        <button type="button" class="act gold" id="rvAnal">Analisar</button>
         <button type="button" class="act" id="rvExit">Sair</button>
       </div>
+      <div class="card anal" id="anal" hidden></div>
     </div>
 
 <style>
@@ -492,8 +513,27 @@ var ENG=(function(){
     for(var d=1;d<=12;d++){try{v=nega(clone(S),d,-Infinity,Infinity,0,dl);}catch(e){if(e!==STOP)throw e;break;}}
     return v;
   }
+  // ---- Análise: compara o lance jogado com o melhor lance da posição ----
+  function analyzeMove(st,mv){
+    var ms=legal(st),pk=mkey(mv),pi=-1,i;
+    for(i=0;i<ms.length;i++)if(mkey(ms[i])===pk){pi=i;break;}
+    if(pi<0)return null;
+    if(ms.length===1)return {forced:1,loss:0,best:ms[0].path,bestCaps:ms[0].caps.length,n:1};
+    TT=new Map();
+    var dl=Date.now()+350,sc=null;
+    for(var d=2;d<=9;d++){
+      try{
+        var cur=ms.map(function(m){var n=clone(st);move(n,m);return -nega(n,d-1,-Infinity,Infinity,1,dl);});
+        sc=cur;
+      }catch(e){if(e!==STOP)throw e;break;}
+    }
+    if(!sc){sc=ms.map(function(m){var n=clone(st);move(n,m);return -score(n);});}
+    var bi=0;for(i=1;i<ms.length;i++)if(sc[i]>sc[bi])bi=i;
+    var cl=function(v){return Math.max(-3000,Math.min(3000,v));};
+    return {forced:0,loss:Math.max(0,cl(sc[bi])-cl(sc[pi])),best:ms[bi].path,bestCaps:ms[bi].caps.length,n:ms.length};
+  }
   function run(op,S,level){return op==='eval'?evaluate(S):pick(S,level);}
-  return {N:N,initial:initial,legal:legal,apply:apply,pick:pick,num:num,run:run};
+  return {N:N,initial:initial,legal:legal,apply:apply,pick:pick,num:num,run:run,analyzeMove:analyzeMove};
 })();
 </script>
 
@@ -584,11 +624,11 @@ const isCpuTurn=()=>cfg.mode==='cpu'&&!S.over&&S.turn!==cfg.human;
 const flipped=()=>(cfg.mode==='cpu'&&cfg.human==='b')||(online()&&NET.color==='b');
 
 // ---- IA num Web Worker, para a tela não travar; se não der, roda na página ----
-let worker=null;const pending={};
+let worker=null;const pending={},progressCb={};
 try{
-  const src=$('engine').textContent+'\nonmessage=function(e){postMessage({id:e.data.id,r:ENG.run(e.data.op,e.data.S,e.data.level)});};';
+  const src=$('engine').textContent+'\nonmessage=function(e){var d=e.data;if(d.op==="analyze"){var out=[];for(var i=0;i<d.S.length;i++){out.push(ENG.analyzeMove(d.S[i].st,d.S[i].mv));postMessage({id:d.id,progress:(i+1)/d.S.length});}postMessage({id:d.id,r:out});return;}postMessage({id:d.id,r:ENG.run(d.op,d.S,d.level)});};';
   worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-  worker.onmessage=e=>{const f=pending[e.data.id];if(f){delete pending[e.data.id];f(e.data.r);}};
+  worker.onmessage=e=>{const d=e.data;if(d.progress!==undefined){const g=progressCb[d.id];if(g)g(d.progress);return;}const f=pending[d.id];if(f){delete pending[d.id];delete progressCb[d.id];f(d.r);}};
   worker.onerror=ev=>{if(ev.preventDefault)ev.preventDefault();worker=null;for(const id in pending){const f=pending[id];delete pending[id];f(undefined);}};
 }catch(_){worker=null;}
 function ask(op,level){
@@ -666,7 +706,7 @@ function drawBoard(){
   const V=review!==null?posStates[review]:S;
   const moves=S.over||anim||review!==null?[]:legal(S);
   const movable=new Set(moves.map(m=>m.path[0].join()));
-  const next=new Set(),gone=new Set(),hinted=new Set((hint||[]).map(x=>x.join()));
+  const next=new Set(),gone=new Set(),hinted=new Set((hint||analHint()||[]).map(x=>x.join()));
   let cur=null,origin=null;
   if(anim){
     origin=anim.path[0];cur=anim.path[anim.step];
@@ -749,6 +789,7 @@ function drawPanel(){
   drawNet();
   document.documentElement.dataset.skin=cfg.skin;
   AI.panel();
+  drawAnal();
   const o=$('opts');
   o.classList.toggle('p2',!cpu);
   o.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(bt=>bt.setAttribute('aria-pressed',String(String(cfg[sg.dataset.opt])===bt.dataset.v))));
@@ -765,7 +806,7 @@ function drawPanel(){
   let lh='';
   for(let i=0;i<log.length;i+=2){
     lh+='<span class="n">'+(i/2+1)+'.</span>';
-    for(const j of [i,i+1])lh+=j<log.length?'<span class="mv'+(j===curI?' cur':'')+'" data-i="'+j+'">'+esc(log[j])+'</span>':'<span></span>';
+    for(const j of [i,i+1])lh+=j<log.length?'<span class="mv'+(j===curI?' cur':'')+'" data-i="'+j+'">'+esc(log[j])+markOf(j)+'</span>':'<span></span>';
   }
   const L=$('log');
   L.innerHTML=lh||'<span class="empty">Nenhum lance ainda</span>';
@@ -1270,6 +1311,10 @@ const AI=(()=>{
     let opts=list.filter(l=>l!==lastLine[ev]);if(!opts.length)opts=list;
     let line=opts[Math.floor(Math.random()*opts.length)];lastLine[ev]=line;
     if(data&&data.n)line=line.replace('{n}',data.n);
+    speak(line);
+  }
+  function speak(line){
+    const now=Date.now();
     lastSay=now;
     full=line;shown=0;typeStart=now;typeDur=Math.max(700,line.length*48);
     sayEl.textContent='';
@@ -1413,10 +1458,146 @@ const AI=(()=>{
       else say(S.why==='resign'?'resign':'win',1);
     },
     say,
+    text(line){if(cfg.mode==='cpu'&&cfg.voice!=='off')speak(line);},
     voiceChanged(){if(synth)synth.cancel();sayEl.hidden=cfg.voice==='off';if(cfg.voice==='voz')say('voice',1);},
     stop(){if(synth)synth.cancel();full='';sayEl.textContent='';speaking=false;}
   };
 })();
+
+
+// ---- Análise da partida ----
+const ANAL={key:'',res:null,running:false,prog:0,id:0};
+const CLS={brill:['Golpe!','!!'],best:['Melhor lance','!'],good:['Bom lance',''],inacc:['Imprecisão','?!'],mistake:['Erro','?'],blunder:['Erro grave','??'],forced:['Lance forçado','']};
+const gameKey=()=>(S.log||[]).join(',')+'|'+hist.length;
+const analReady=()=>ANAL.res&&ANAL.key===gameKey();
+const notatePath=(p,cap)=>p.map(x=>num(x[0],x[1])).join(cap?'x':'-');
+function classify(r){
+  if(!r)return null;
+  if(r.forced)return 'forced';
+  if(r.loss<=8)return r.bestCaps>=2&&r.n>1?'brill':'best';
+  if(r.loss<=35)return 'good';
+  if(r.loss<=90)return 'inacc';
+  if(r.loss<=220)return 'mistake';
+  return 'blunder';
+}
+function sideName(c){
+  if(cfg.mode==='cpu')return c===cfg.human?'Você':'NOVA';
+  if(online())return c===NET.color?'Você':oppName();
+  return c==='w'?'Brancas':'Pretas';
+}
+function askAnalyze(items,onProg){
+  const id='a'+(++ANAL.id);
+  return new Promise(res=>{
+    const local=async()=>{
+      const out=[];
+      for(let i=0;i<items.length;i++){out.push(ENG.analyzeMove(items[i].st,items[i].mv));onProg((i+1)/items.length);await wait(0);}
+      res(out);
+    };
+    if(worker){
+      pending[id]=r=>r===undefined?local():res(r);
+      progressCb[id]=onProg;
+      worker.postMessage({id,op:'analyze',S:items});
+    }else local();
+  });
+}
+async function startAnalysis(){
+  if(!S.over||ANAL.running)return;
+  if(review===null)buildReview();
+  const key=gameKey(),states=review!==null?posStates:[...hist.map(h=>JSON.parse(h)),S];
+  const offset=(S.log||[]).length-(states.length-1);
+  const items=[],idx=[];
+  for(let i=0;i+1<states.length;i++){
+    const st=states[i],nx=states[i+1];
+    if(!nx.last)continue;
+    const mv=legal(st).find(m=>m.path.length===nx.last.length&&m.path.every((q,k)=>same(q,nx.last[k])));
+    if(!mv)continue;
+    items.push({st:{board:st.board,turn:st.turn,kingMoves:st.kingMoves},mv});idx.push({li:i+offset,c:st.turn});
+  }
+  if(!items.length)return;
+  ANAL.running=true;ANAL.prog=0;ANAL.key=key;ANAL.res=null;drawAnal();
+  const out=await askAnalyze(items,p=>{ANAL.prog=p;drawAnal();});
+  if(ANAL.key!==gameKey()){ANAL.running=false;return;}
+  const res=[];
+  out.forEach((r,i)=>{if(r){r.cls=classify(r);r.c=idx[i].c;res[idx[i].li]=r;}});
+  ANAL.res=res;ANAL.running=false;
+  drawBoard();drawPanel();
+  if(cfg.mode==='cpu'){
+    const s=analSummary()[cfg.human];
+    const errs=s.blunder+s.mistake;
+    AI.text('Análise concluída. Sua precisão foi de '+s.acc+' por cento. '+(errs?('Você cometeu '+errs+(errs>1?' erros':' erro')+'. '):'Nenhum erro. Impressionante. ')+(s.brill?'E encontrou '+s.brill+(s.brill>1?' golpes.':' golpe.'):''));
+  }
+}
+function analSummary(){
+  const out={};
+  for(const c of ['w','b']){
+    const rs=(ANAL.res||[]).filter(r=>r&&r.c===c);
+    const scored=rs.filter(r=>!r.forced);
+    const acc=scored.length?Math.round(scored.reduce((a,r)=>a+100*Math.exp(-r.loss/90),0)/scored.length):100;
+    const o={acc,brill:0,best:0,good:0,inacc:0,mistake:0,blunder:0,forced:0};
+    rs.forEach(r=>{o[r.cls]++;});
+    out[c]=o;
+  }
+  return out;
+}
+function worstMove(){
+  let wi=-1,wl=0;
+  const mine=cfg.mode==='cpu'?cfg.human:online()?NET.color:null;
+  (ANAL.res||[]).forEach((r,i)=>{if(r&&(!mine||r.c===mine)&&r.loss>wl){wl=r.loss;wi=i;}});
+  return wl>35?wi:-1;
+}
+const markOf=j=>{const r=analReady()&&ANAL.res[j];if(!r)return '';const m=CLS[r.cls][1];return m?'<i class="mk m-'+r.cls+'">'+m+'</i>':'';};
+function analHint(){
+  if(review===null||!analReady())return null;
+  const offset=(S.log||[]).length-(posStates.length-1),li=review+offset-1;
+  const r=ANAL.res[li];
+  return r&&['inacc','mistake','blunder'].includes(r.cls)?r.best:null;
+}
+function drawAnal(){
+  const box=$('anal');
+  const show=!!S.over&&(ANAL.running&&ANAL.key===gameKey()||analReady());
+  box.hidden=!show;
+  $('rvAnal').hidden=!S.over||ANAL.running||analReady();
+  if(!show)return;
+  if(ANAL.running){
+    box.innerHTML='<b class="at">Analisando a partida…</b><div class="abar"><i style="width:'+Math.round(ANAL.prog*100)+'%"></i></div><p class="anote">'+Math.round(ANAL.prog*100)+'% dos lances revisados</p>';
+    return;
+  }
+  const sm=analSummary(),log=S.log||[];
+  const col=c=>{const o=sm[c];return '<div class="acol"><span class="aname"><i class="dot '+c+'"></i>'+esc(sideName(c))+'</span><strong>'+o.acc+'%</strong><span class="asub">precisão</span><div class="achips">'
+    +(o.brill?'<span class="m-brill">'+o.brill+' golpe'+(o.brill>1?'s':'')+'</span>':'')
+    +'<span class="m-best">'+(o.best+o.brill)+' melhor'+(o.best+o.brill===1?'':'es')+'</span>'
+    +(o.inacc?'<span class="m-inacc">'+o.inacc+' imprecis'+(o.inacc>1?'ões':'ão')+'</span>':'')
+    +(o.mistake?'<span class="m-mistake">'+o.mistake+' erro'+(o.mistake>1?'s':'')+'</span>':'')
+    +(o.blunder?'<span class="m-blunder">'+o.blunder+' grave'+(o.blunder>1?'s':'')+'</span>':'')
+    +'</div></div>';};
+  let note='Navegue pelos lances para ver o comentário de cada um.';
+  if(review!==null){
+    const offset=log.length-(posStates.length-1),li=review+offset-1,r=ANAL.res[li];
+    if(li<0)note='Posição inicial.';
+    else if(r){
+      const n=Math.floor(li/2)+1,lab=CLS[r.cls][0];
+      note='<b>'+n+'. '+esc(log[li])+'</b> · '+esc(sideName(r.c))+' · <span class="m-'+r.cls+'">'+lab+'</span>';
+      if(['inacc','mistake','blunder'].includes(r.cls)){
+        const pcs=r.loss/100;
+        note+='. O melhor era <b>'+notatePath(r.best,r.bestCaps)+'</b> (marcado em dourado)'+(pcs>=.8?', que valia cerca de '+(pcs>=1.5?pcs.toFixed(1).replace('.',',')+' peças':'uma peça')+' a mais':'')+'.';
+      }else if(r.cls==='brill')note+=': capturou '+r.bestCaps+' peças no melhor caminho.';
+      else if(r.cls==='forced')note+=': era a única jogada possível.';
+    }
+  }
+  const wi=worstMove();
+  box.innerHTML='<b class="at">Análise da partida</b><div class="agrid">'+col('w')+col('b')+'</div><p class="anote">'+note+'</p>'
+    +(wi>=0?'<button type="button" class="act ghost" id="aWorst">Ver o lance que mais custou: '+(Math.floor(wi/2)+1)+'. '+esc(log[wi])+'</button>':'');
+}
+$('anal').addEventListener('click',e=>{
+  if(e.target.closest('#aWorst')){
+    const wi=worstMove();if(wi<0)return;
+    if(review===null)buildReview();
+    const offset=(S.log||[]).length-(posStates.length-1);
+    goReview(wi+1-offset);
+  }
+});
+$('rvAnal').addEventListener('click',startAnalysis);
+$('rAnal').addEventListener('click',()=>{goReview(Infinity);startAnalysis();});
 
 // ---- Botões ----
 function newGame(){cancel();S=initial();hist=[];sel=null;review=null;posStates=[];resultOpen=false;render();if(cfg.mode==='cpu')AI.start();}
