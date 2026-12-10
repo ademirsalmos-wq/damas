@@ -10,3 +10,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "1034316647059",
   appId: "1:1034316647059:web:2e1c19d12ee65e90ecdb66"
 };
+
+// NOVA com IA de verdade (opcional). Depois de publicar o Worker na Cloudflare
+// (arquivo nova-worker.js), cole o endereço dele aqui, entre as aspas. Vazio = frases prontas.
+window.NOVA_URL = "";

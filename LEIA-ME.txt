@@ -1,0 +1,23 @@
+DAMAS — COMO ATUALIZAR O SITE
+=============================
+Site: https://ademirsalmos-wq.github.io/damas/   (repositório "damas" no GitHub Pages)
+Banco online: Firebase loterias-da-sorte-1 → Realtime Database, pasta damas/
+
+ARQUIVOS QUE VÃO PARA O REPOSITÓRIO (todos na raiz, com a pasta icons)
+- index.html ............ o jogo completo
+- firebase-config.js .... configuração do Firebase + endereço opcional da NOVA com IA
+- manifest.webmanifest .. faz o jogo virar app instalável (PWA)
+- sw.js ................. deixa o jogo abrir sem internet (troque a versão V a cada atualização)
+- icons/ ................ ícones do app (4 arquivos .png)
+- database.rules.json ... cópia das regras do banco (opcional no repositório)
+
+COMO ENVIAR PELO GITHUB
+Repositório damas → Add file → Upload files → arraste os arquivos e a pasta icons
+→ Commit changes. Em 1 ou 2 minutos o site atualiza. No navegador, Ctrl+F5.
+
+REGRAS DO BANCO (sempre que o database.rules.json mudar)
+Firebase Console → loterias-da-sorte-1 → Realtime Database → aba Regras
+(NÃO é o Firestore) → apague tudo, cole o database.rules.json → Publicar.
+
+NOVA COM IA DE VERDADE (opcional)
+Veja o arquivo COMO-LIGAR-A-NOVA.txt. Sem ele, a NOVA usa as frases prontas.
