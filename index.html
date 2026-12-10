@@ -141,8 +141,8 @@ h1{font-weight:800;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacin
 .review span{flex:1;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <div class="wrap">
-  <h1>Damas</h1>
-  <p class="sub">Regras brasileiras · contra o computador ou a dois</p>
+  <div class="top"><div><h1>Damas</h1>
+  <p class="sub">Regras brasileiras · contra o computador, a dois ou online</p></div><button type="button" class="gear" id="gearBtn" aria-label="Configurações" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.5 8.8a.5.5 0 0 0 .1.6l2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.3.4.5.4h3.8c.2 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
   <div class="game">
     <div class="left">
       <div class="frame">
@@ -338,14 +338,6 @@ button.link:focus-visible{outline:2px solid var(--acc)}
         <div class="tl"><div class="me"><strong id="t1">0</strong><span id="l1">Você</span></div><div><strong id="t2">0</strong><span id="l2">Computador</span></div><div><strong id="t3">0</strong><span>Empates</span></div></div>
       </div>
       <div class="card net" id="net" hidden></div>
-      <div class="card opts" id="opts">
-        <div class="row"><span>Modo</span><div class="seg" data-opt="mode"><button type="button" data-v="cpu">Contra o computador</button><button type="button" data-v="2p">2 jogadores</button><button type="button" data-v="online" id="modeOnline" hidden>Online</button></div></div>
-        <div class="row cpu-only"><span>Você joga de</span><div class="seg" data-opt="human"><button type="button" data-v="w">Brancas</button><button type="button" data-v="b">Pretas</button></div></div>
-        <div class="row cpu-only"><span>Nível</span><div class="seg" data-opt="level"><button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Médio</button><button type="button" data-v="3">Difícil</button><button type="button" data-v="4">Mestre</button></div></div>
-        <div class="row cpu-only"><span>Fala da IA</span><div class="seg" data-opt="voice"><button type="button" data-v="voz">Voz</button><button type="button" data-v="legenda">Legenda</button><button type="button" data-v="off">Desligada</button></div></div>
-        <div class="row"><span>Tema</span><div class="seg" data-opt="skin"><button type="button" data-v="wood"><i class="sw wood"></i>Madeira</button><button type="button" data-v="marble"><i class="sw marble"></i>Mármore</button><button type="button" data-v="porcelain"><i class="sw porcelain"></i>Porcelana</button><button type="button" data-v="boteco"><i class="sw boteco"></i>Boteco</button></div></div>
-        <div class="row"><span>Som</span><div class="seg" data-opt="sound"><button type="button" data-v="on">Ligado</button><button type="button" data-v="off">Desligado</button></div></div>
-      </div>
       <div class="btns">
         <button class="act" id="undo" type="button">Desfazer</button>
         <button class="act gold" id="hintBtn" type="button">Dica</button>
@@ -359,24 +351,75 @@ button.link:focus-visible{outline:2px solid var(--acc)}
         <div class="loghead"><b>Lances</b><span>- move · x captura · <button class="link" id="copyLog" type="button">Copiar</button></span></div>
         <div class="log" id="log"></div>
       </div>
-      <p class="over">Clique ou arraste uma peça que está pulsando até uma casa marcada. Nas capturas em sequência, clique em cada casa do caminho; clique de novo na peça para cancelar. A dica marca em dourado a melhor jogada que o nível Difícil encontrou.</p>
     </aside>
   </div>
 
 <style>
-.rules{margin-top:36px;display:grid;gap:8px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.rules h2{grid-column:1/-1;font-size:22px;margin:0 0 4px;font-weight:700}
+.rules{display:grid;gap:12px}
+.howto{margin:4px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gear{flex:none;width:48px;height:48px;margin-top:4px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .2s}
+.gear svg{width:26px;height:26px}
+.gear:hover{transform:rotate(30deg)}
+.gear:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.drawer{position:fixed;inset:0;z-index:100}
+.dback{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fadein .2s ease}
+.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);display:flex;flex-direction:column;background:color-mix(in srgb,var(--pageEnd) 94%,#fff 5%);border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.5);animation:slidein .28s cubic-bezier(.3,.7,.3,1)}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 12px}
+.dhead b{font-size:22px;font-weight:800}
+.dx{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:400 26px/1 Rubik,system-ui,sans-serif;cursor:pointer}
+.dx:focus-visible{outline:3px solid var(--acc)}
+.dtabs{display:flex;gap:4px;margin:0 18px;padding:4px;border-radius:12px;background:rgba(0,0,0,.28)}
+.dtabs button{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:500 15px Rubik,system-ui,sans-serif;cursor:pointer}
+.dtabs button[aria-selected=true]{background:var(--segOn);color:var(--segInk)}
+.dtabs button:focus-visible{outline:2px solid var(--acc)}
+.dbody{flex:1;overflow-y:auto;padding:18px 18px 28px}
+.dbody .opts{display:block}
+.pane{display:grid;gap:14px}
+@keyframes slidein{from{transform:translateX(100%)}}
+@keyframes slideup{from{transform:translateY(100%)}}
+@keyframes fadein{from{opacity:0}}
+@media(max-width:600px){
+.dpanel{top:auto;left:0;width:100%;max-height:86vh;border-left:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;animation:slideup .28s cubic-bezier(.3,.7,.3,1)}
+.dpanel::before{content:"";display:block;width:44px;height:5px;margin:10px auto 0;border-radius:99px;background:rgba(255,255,255,.25)}
+.ai{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;align-items:center}
+.ai canvas{grid-row:1/3;width:84px;height:84px}
+.aiName{position:static;flex-direction:row;gap:8px;align-items:baseline;padding:10px 12px 0 0}
+.aiSay{min-height:0;padding:2px 12px 10px 0;border-top:0;text-align:left;font-size:14px}
+}
 .rules p{margin:0;color:var(--mute);max-width:60ch}
 .rules p b{color:var(--ink);font-weight:500}
 </style>
-  <section class="rules">
-    <h2>Regras deste tabuleiro</h2>
-    <p><b>Movimento.</b> A pedra anda uma casa na diagonal, sempre para frente. As brancas começam.</p>
-    <p><b>Captura obrigatória.</b> Se puder capturar, tem que capturar. A pedra captura para frente e para trás.</p>
-    <p><b>Lei da maioria.</b> Havendo mais de um caminho, é obrigatório o que captura mais peças.</p>
-    <p><b>Dama voadora.</b> Ao terminar a jogada na última fileira, a pedra vira dama: anda e captura várias casas na diagonal.</p>
-    <p><b>Fim de jogo.</b> Perde quem fica sem peças ou sem jogada possível. É empate quando acontecem vinte lances seguidos só de damas, sem captura, ou quando a mesma posição se repete três vezes.</p>
-  </section>
+</div>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="dback" data-close></div>
+  <div class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="dhead"><b id="dTitle">Configurações</b><button type="button" class="dx" data-close aria-label="Fechar">×</button></div>
+    <div class="dtabs" role="tablist"><button type="button" role="tab" data-tab="modo">Modo</button><button type="button" role="tab" data-tab="visual">Aparência</button><button type="button" role="tab" data-tab="regras">Regras</button></div>
+    <div class="dbody">
+      <div class="opts" id="opts">
+        <div class="pane" data-pane="modo">
+          <div class="row"><span>Modo</span><div class="seg" data-opt="mode"><button type="button" data-v="cpu">Contra o computador</button><button type="button" data-v="2p">2 jogadores</button><button type="button" data-v="online" id="modeOnline" hidden>Online</button></div></div>
+          <div class="row cpu-only"><span>Você joga de</span><div class="seg" data-opt="human"><button type="button" data-v="w">Brancas</button><button type="button" data-v="b">Pretas</button></div></div>
+          <div class="row cpu-only"><span>Nível</span><div class="seg" data-opt="level"><button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Médio</button><button type="button" data-v="3">Difícil</button><button type="button" data-v="4">Mestre</button></div></div>
+          <div class="row cpu-only"><span>Fala da IA</span><div class="seg" data-opt="voice"><button type="button" data-v="voz">Voz</button><button type="button" data-v="legenda">Legenda</button><button type="button" data-v="off">Desligada</button></div></div>
+        </div>
+        <div class="pane" data-pane="visual">
+          <div class="row"><span>Tema</span><div class="seg" data-opt="skin"><button type="button" data-v="wood"><i class="sw wood"></i>Madeira</button><button type="button" data-v="marble"><i class="sw marble"></i>Mármore</button><button type="button" data-v="porcelain"><i class="sw porcelain"></i>Porcelana</button><button type="button" data-v="boteco"><i class="sw boteco"></i>Boteco</button></div></div>
+          <div class="row"><span>Som</span><div class="seg" data-opt="sound"><button type="button" data-v="on">Ligado</button><button type="button" data-v="off">Desligado</button></div></div>
+        </div>
+      </div>
+      <div class="pane rules" data-pane="regras">
+        <p><b>Movimento.</b> A pedra anda uma casa na diagonal, sempre para frente. As brancas começam.</p>
+        <p><b>Captura obrigatória.</b> Se puder capturar, tem que capturar. A pedra captura para frente e para trás.</p>
+        <p><b>Lei da maioria.</b> Havendo mais de um caminho, é obrigatório o que captura mais peças.</p>
+        <p><b>Dama voadora.</b> Ao terminar a jogada na última fileira, a pedra vira dama: anda e captura várias casas na diagonal.</p>
+        <p><b>Fim de jogo.</b> Perde quem fica sem peças ou sem jogada possível. É empate quando acontecem vinte lances seguidos só de damas, sem captura, ou quando a mesma posição se repete três vezes.</p>
+        <p class="howto">Clique ou arraste uma peça que está pulsando até uma casa marcada. Nas capturas em sequência, clique em cada casa do caminho; clique de novo na peça para cancelar. A dica marca em dourado a melhor jogada que o nível Difícil encontrou.</p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Motor do jogo: regras + IA. Roda na página e também dentro do Web Worker. -->
@@ -1935,6 +1978,34 @@ $('anal').addEventListener('click',e=>{
 $('rvAnal').addEventListener('click',startAnalysis);
 $('rAnal').addEventListener('click',()=>{goReview(Infinity);startAnalysis();});
 
+// ---- Configurações (engrenagem) ----
+let dTab='modo';
+try{const t=localStorage.getItem('damas-guia');if(['modo','visual','regras'].includes(t))dTab=t;}catch(_){}
+function setTab(t){
+  dTab=t;try{localStorage.setItem('damas-guia',t);}catch(_){}
+  document.querySelectorAll('#drawer [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  document.querySelectorAll('#drawer [data-pane]').forEach(p=>{p.hidden=p.dataset.pane!==t;});
+}
+function openDrawer(on){
+  $('drawer').hidden=!on;
+  $('gearBtn').setAttribute('aria-expanded',String(on));
+  if(on){setTab(dTab);const b=document.querySelector('#drawer [data-tab="'+dTab+'"]');if(b)b.focus({preventScroll:true});}
+  else $('gearBtn').focus({preventScroll:true});
+}
+$('gearBtn').addEventListener('click',()=>openDrawer(true));
+$('drawer').addEventListener('click',e=>{
+  if(e.target.closest('[data-close]'))openDrawer(false);
+  const t=e.target.closest('[data-tab]');if(t)setTab(t.dataset.tab);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden){e.stopImmediatePropagation();openDrawer(false);}},true);
+setTab(dTab);
+// No celular, a NOVA vira uma faixa acima do tabuleiro
+{
+  const mq=matchMedia('(max-width:600px)'),card=$('aiCard');
+  const place=()=>{if(mq.matches)document.querySelector('.left').prepend(card);else document.querySelector('.panel').prepend(card);};
+  place();try{mq.addEventListener('change',place);}catch(_){mq.addListener(place);}
+}
+
 // ---- Botões ----
 function newGame(){cancel();S=initial();hist=[];sel=null;review=null;posStates=[];resultOpen=false;render();if(cfg.mode==='cpu')AI.start();}
 $('reset').addEventListener('click',newGame);
@@ -2022,6 +2093,7 @@ $('opts').addEventListener('click',e=>{
   if(key==='skin'){drawPanel();save();return;}
   if(key==='voice'){drawPanel();save();AI.voiceChanged();return;}
   if(key==='mode'||key==='level')AI.stop();
+  if(key==='mode')setTimeout(()=>openDrawer(false),180);
   if(key==='mode'&&wasOnline!==online()){
     if(wasOnline){
       // saiu do online: volta para a partida local que estava salva
