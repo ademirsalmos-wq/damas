@@ -14,3 +14,15 @@ window.FIREBASE_CONFIG = {
 // NOVA com IA de verdade (opcional). Depois de publicar o Worker na Cloudflare
 // (arquivo nova-worker.js), cole o endereço dele aqui, entre as aspas. Vazio = frases prontas.
 window.NOVA_URL = "";
+
+// Loja do Damas Plus (pagamento por Pix + código de ativação). Enquanto a chave Pix
+// estiver vazia, a loja não aparece e todos os temas ficam liberados.
+window.LOJA = {
+  pix: "",          // sua chave Pix (CPF, e-mail, celular com +55 ou chave aleatória)
+  nome: "",         // seu nome como está no banco (até 25 letras)
+  cidade: "",       // sua cidade (até 15 letras)
+  whatsapp: "",     // seu WhatsApp com DDI e DDD, só números: 5511999999999
+  plusMes: 4.90,
+  plusAno: 29.90,
+  tema: 2.90
+};

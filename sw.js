@@ -1,6 +1,6 @@
 // Guarda o jogo no aparelho para abrir rápido e jogar offline.
 // Ao publicar uma versão nova, troque o número em V para os celulares baixarem tudo de novo.
-const V = 'damas-v2';
+const V = 'damas-v3';
 const CORE = ['./', './index.html', './firebase-config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Só arquivos estáticos (ícones, manifesto, fontes, biblioteca do Firebase): cópia guardada primeiro
-  const staticFile = sameOrigin && /\.(png|webmanifest|ico|svg|woff2?)$/.test(u.pathname);
+  const staticFile = sameOrigin && /(\.(png|webmanifest|ico|svg|woff2?)|qrcode\.min\.js)$/.test(u.pathname);
   if (staticFile || /(^|\.)gstatic\.com$|fonts\.googleapis\.com$/.test(u.hostname)) {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {
       if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }

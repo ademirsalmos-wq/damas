@@ -9,6 +9,7 @@ ARQUIVOS QUE VÃO PARA O REPOSITÓRIO (todos na raiz, com a pasta icons)
 - manifest.webmanifest .. faz o jogo virar app instalável (PWA)
 - sw.js ................. deixa o jogo abrir sem internet (troque a versão V a cada atualização)
 - icons/ ................ ícones do app (4 arquivos .png)
+- qrcode.min.js ......... desenha o QR Code do Pix na loja (biblioteca livre, licença MIT)
 - database.rules.json ... cópia das regras do banco (opcional no repositório)
 
 COMO ENVIAR PELO GITHUB
@@ -18,6 +19,10 @@ Repositório damas → Add file → Upload files → arraste os arquivos e a pas
 REGRAS DO BANCO (sempre que o database.rules.json mudar)
 Firebase Console → loterias-da-sorte-1 → Realtime Database → aba Regras
 (NÃO é o Firestore) → apague tudo, cole o database.rules.json → Publicar.
+
+LOJA DO DAMAS PLUS (opcional)
+Veja o arquivo COMO-VENDER.txt. Enquanto a chave Pix estiver vazia no
+firebase-config.js, a loja fica escondida e todos os temas continuam liberados.
 
 NOVA COM IA DE VERDADE (opcional)
 Veja o arquivo COMO-LIGAR-A-NOVA.txt. Sem ele, a NOVA usa as frases prontas.

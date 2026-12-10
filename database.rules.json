@@ -69,6 +69,11 @@
           },
           "$outro": {
             ".validate": false
+          },
+          "ve": {
+            "$id": {
+              ".validate": "newData.isBoolean()"
+            }
           }
         }
       },
@@ -99,7 +104,18 @@
           },
           "$outro": {
             ".validate": false
+          },
+          "live": {
+            "$sala": {
+              ".validate": "$sala.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.isString() && newData.val().length <= 120"
+            }
           }
+        }
+      },
+      "codigos": {
+        "$h": {
+          ".read": "$h.matches(/^[0-9a-f]{64}$/)",
+          ".write": false
         }
       }
     }
