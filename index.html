@@ -148,6 +148,8 @@ h1{font-weight:800;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacin
       <div class="frame">
         <div class="board" id="board" role="grid" aria-label="Tabuleiro de damas"></div>
         <div class="bubbles" aria-live="polite"><div class="bub opp" id="bubOpp"></div><div class="bub me" id="bubMe"></div></div>
+        <button type="button" class="qbtn" id="qbtn" hidden aria-label="Frases rápidas" aria-expanded="false" aria-controls="qpop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h15A2.5 2.5 0 0 1 22 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5.2 4.1a.5.5 0 0 1-.8-.4V17h-.5A2.5 2.5 0 0 1 2 14.5v-8A2.5 2.5 0 0 1 4.5 4zM7 9.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm5 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm5 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg></button>
+        <div class="qpop" id="qpop" hidden><b class="qt">Frases rápidas</b><div class="qgrid" id="qgrid"></div></div>
         <div class="result" id="result" hidden>
           <div class="rcard" role="dialog" aria-labelledby="rTitle">
             <div class="medal" id="rMedal"></div>
@@ -236,8 +238,16 @@ button.act.ghost.warn{color:var(--gold);border-color:var(--gold)}
 .offer .act{flex:1}
 .quick{display:grid;gap:10px}
 .quick .qt{font-size:15px;font-weight:700}
-.qgrid{display:flex;flex-wrap:wrap;gap:6px}
-.qgrid button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:500 14px Rubik,system-ui,sans-serif;cursor:pointer}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.qbtn{position:absolute;right:calc(clamp(12px,2.4vw,20px) + 5px);bottom:calc(clamp(12px,2.4vw,20px) + 5px);width:46px;height:46px;border-radius:50%;border:0;padding:0;background:var(--acc);color:var(--accInk);box-shadow:0 6px 16px rgba(0,0,0,.45);z-index:25;display:grid;place-items:center;cursor:pointer;transition:transform .15s,opacity .2s}
+.qbtn svg{width:24px;height:24px;fill:currentColor}
+.qbtn:hover{transform:scale(1.06)}
+.qbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.qbtn[aria-expanded=true]{transform:scale(.92)}
+.qbtn.cool{opacity:.55}
+.qpop{position:absolute;right:calc(clamp(12px,2.4vw,20px) + 5px);bottom:calc(clamp(12px,2.4vw,20px) + 60px);width:min(340px,calc(100% - 28px));display:grid;gap:10px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--pageEnd) 92%,#fff 6%);border:1px solid var(--line);box-shadow:0 20px 44px rgba(0,0,0,.6);z-index:26;animation:pop .2s ease}
+.qpop .qt{font-size:15px;font-weight:700}
+.qgrid button{min-height:42px;padding:4px 10px;line-height:1.2;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:500 14px Rubik,system-ui,sans-serif;cursor:pointer}
 .qgrid button:hover{background:rgba(255,255,255,.13)}
 .qgrid button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .qgrid button:disabled{opacity:.4;cursor:default}
@@ -301,7 +311,6 @@ button.link:focus-visible{outline:2px solid var(--acc)}
         <div class="tl"><div class="me"><strong id="t1">0</strong><span id="l1">Você</span></div><div><strong id="t2">0</strong><span id="l2">Computador</span></div><div><strong id="t3">0</strong><span>Empates</span></div></div>
       </div>
       <div class="card net" id="net" hidden></div>
-      <div class="card quick" id="quick" hidden><b class="qt">Frases rápidas</b><div class="qgrid" id="qgrid"></div></div>
       <div class="card opts" id="opts">
         <div class="row"><span>Modo</span><div class="seg" data-opt="mode"><button type="button" data-v="cpu">Contra o computador</button><button type="button" data-v="2p">2 jogadores</button><button type="button" data-v="online" id="modeOnline" hidden>Online</button></div></div>
         <div class="row cpu-only"><span>Você joga de</span><div class="seg" data-opt="human"><button type="button" data-v="w">Brancas</button><button type="button" data-v="b">Pretas</button></div></div>
@@ -1115,8 +1124,17 @@ const PHRASES=['Boa jogada!','Essa doeu!','Vou te pegar na próxima','Pensa logo
 let lastMsgTs=null,msgCool=0;const bubT={};
 $('qgrid').innerHTML=PHRASES.map((t,i)=>'<button type="button" data-q="'+i+'">'+t+'</button>').join('');
 $('qgrid').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)netSay(Number(b.dataset.q));});
+function qOpen(on){
+  const pop=$('qpop'),b=$('qbtn');
+  pop.hidden=!on;b.setAttribute('aria-expanded',String(on));
+  if(on){const f=pop.querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true});}
+}
+$('qbtn').addEventListener('click',()=>qOpen($('qpop').hidden));
+document.addEventListener('pointerdown',e=>{if(!$('qpop').hidden&&!e.target.closest('#qpop,#qbtn'))qOpen(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('qpop').hidden){qOpen(false);$('qbtn').focus();}});
 function netSay(i){
   if(!online()||!netReady()||Date.now()<msgCool)return;
+  qOpen(false);
   msgCool=Date.now()+2500;drawQuick();setTimeout(drawQuick,2600);
   NET.fb.update(roomRef(NET.code),{msg:{f:NET.id,i,ts:Date.now()}}).catch(e=>{console.error(e);setFlash('Para usar as frases, atualize as regras do banco');});
 }
@@ -1136,10 +1154,11 @@ function showBubble(who,text){
   clearTimeout(bubT[who]);bubT[who]=setTimeout(()=>el.classList.remove('show'),3600);
 }
 function drawQuick(){
-  const show=online()&&netReady()&&review===null;
-  $('quick').hidden=!show;
-  if(!show)return;
+  const show=online()&&netReady()&&review===null&&!(resultOpen&&S.over);
+  $('qbtn').hidden=!show;
+  if(!show){if(!$('qpop').hidden)qOpen(false);return;}
   const cool=Date.now()<msgCool;
+  $('qbtn').classList.toggle('cool',cool);
   $('qgrid').querySelectorAll('button').forEach(b=>{b.disabled=cool;});
 }
 function netOnRoom(room){
