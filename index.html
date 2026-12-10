@@ -241,6 +241,12 @@ button.act.ghost.warn{color:var(--gold);border-color:var(--gold)}
 .netmini b{display:block;font-size:16px}
 .netmini span{display:block;font-size:13px;color:var(--mute)}
 .netmini .act{flex:0 0 auto;padding:0 18px}
+.bp small{font-size:11px;font-weight:500;color:var(--gold);margin-left:4px}
+.wo{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--gold);background:rgba(0,0,0,.35);color:var(--gold);font:500 12px Rubik,system-ui,sans-serif;cursor:pointer}
+.woask{display:grid;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.woask span{font-size:12px;color:var(--mute)}
+.woask .act{min-height:36px;font-size:14px}
+.woask .link{justify-self:start;min-height:30px}
 .dtabs button{padding:0 4px}
 .tnew{display:grid;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
 .tnew b{font-size:16px}
@@ -804,6 +810,7 @@ function overText(){
   else if(S.why==='agreed')why='Empate combinado';
   else if(S.why==='rep')why='A mesma posição se repetiu 3 vezes';
   else if(S.why==='20')why='20 lances seguidos só de damas';
+  else if(S.why==='wo')why=me?(S.over===me?'Vitória por W.O.: '+opp+' não compareceu':'Você perdeu por W.O.'):'Vitória por W.O.';
   else why=me&&S.over!==me?'Você ficou sem jogadas':'O adversário ficou sem jogadas';
   return {title,why};
 }
@@ -1191,7 +1198,7 @@ async function netJoin(code){
 
 async function netAttach(code){
   netDetach();
-  NET.code=code;NET.color=null;NET.seq=-1;NET.room=null;lastMsgTs=null;saveNet();
+  NET.code=code;NET.color=null;NET.seq=-1;NET.room=null;lastMsgTs=null;NET.awaySince=0;saveNet();
   cancel();S=initial();hist=[];sel=null;review=null;posStates=[];resultOpen=false;
   const pres=NET.fb.ref(NET.db,'damas/salas/'+code+'/presence/'+NET.id);
   NET.pres=pres;
@@ -1518,6 +1525,40 @@ async function tReport(){
     if(res.committed)tMakeRooms(made);
   }catch(e){console.error(e);}
 }
+// W.O.: dá a vitória a um jogador e encerra a partida na sala dos dois
+async function tWO(tc,r,m,win){
+  let made=[],sala=null;
+  try{
+    const res=await NET.fb.runTransaction(tRef(tc),cur=>{
+      if(cur===null)return null;
+      let d;try{d=JSON.parse(cur.d);}catch(_){return;}
+      const x=d.rounds[r]&&d.rounds[r][m];
+      if(!x||x.w||!x.b||(win!==x.a&&win!==x.b))return;
+      x.w=win;x.wo=1;sala=x.sala;made=[];tAdvance(d,made);
+      cur.d=JSON.stringify(d);return cur;
+    });
+    if(!res.committed){setFlash('Essa partida já tinha terminado');return;}
+    tMakeRooms(made);
+    if(sala)await NET.fb.runTransaction(roomRef(sala),cur=>{
+      if(cur===null)return null;
+      let st;try{st=JSON.parse(cur.s);}catch(_){return;}
+      if(st.over)return;
+      const p=cur.players||{},c=p.w===win?'w':p.b===win?'b':null;
+      if(!c)return;
+      st.over=c;st.why='wo';
+      cur.s=JSON.stringify(st);cur.seq=(cur.seq||0)+1;cur.last=null;cur.offer=null;
+      return cur;
+    });
+  }catch(e){console.error(e);setFlash('Falha de conexão');}
+}
+const WO_WAIT=120000;
+function awayFor(){return NET.awaySince?Date.now()-NET.awaySince:0;}
+function claimWO(){
+  if(!inTournRoom()||S.over||awayFor()<WO_WAIT)return;
+  const [tc,r,m]=NET.room.tourn.split(':');
+  tWO(tc,+r,+m,NET.id);
+}
+setInterval(()=>{if(inTournRoom()&&NET.awaySince&&!S.over)drawNetMini();},5000);
 function tBack(){netLeave();try{history.replaceState(null,'',stateURL());}catch(_){}render();const mm=tMyMatch();if(mm&&!T.joining){T.joining=true;setFlash('Sua próxima partida já está pronta!');tGo(mm.x.sala).finally(()=>{T.joining=false;});}}
 const roundName=(i,total)=>{const left=total-i;return left===1?'Final':left===2?'Semifinal':left===3?'Quartas':'Rodada '+(i+1);};
 function drawBracket(){
@@ -1530,21 +1571,34 @@ function drawBracket(){
   if(d.status==='lobby'){
     h+='<div class="blobby">'+d.players.map(p=>'<span class="'+(p.id===NET.id?'me':'')+'">'+esc(p.n)+(p.id===d.host?' · anfitrião':'')+'</span>').join('')+[...Array(Math.max(0,d.size-d.players.length))].map(()=>'<span class="empty">vaga livre</span>').join('')+'</div>';
   }else{
-    const cell=(id,w,bye)=>{
+    const cell=(id,w,bye,wo)=>{
       if(bye)return '<div class="bp bye">folga</div>';
       if(!id)return '<div class="bp tbd">a definir</div>';
-      return '<div class="bp'+(w===id?' win':w?' lose':'')+(id===NET.id?' me':'')+'">'+esc(tName(id))+'</div>';
+      return '<div class="bp'+(w===id?' win':w?' lose':'')+(id===NET.id?' me':'')+'">'+esc(tName(id))+(wo&&w===id?' <small>W.O.</small>':'')+'</div>';
+    };
+    const host=d.host===NET.id&&d.status==='running';
+    const woBox=(x,i,m)=>{
+      if(!host||!x.a||!x.b||x.w)return '';
+      const k=i+':'+m;
+      if(T.woOpen!==k)return '<button type="button" class="wo" data-wo="'+k+'">W.O.</button>';
+      return '<div class="woask"><span>Quem vence por W.O.?</span><button type="button" class="act" data-wov="'+k+':'+x.a+'">'+esc(tName(x.a))+'</button><button type="button" class="act" data-wov="'+k+':'+x.b+'">'+esc(tName(x.b))+'</button><button type="button" class="link" data-wox>cancelar</button></div>';
     };
     h+='<div class="scroll"><div class="brk" style="--n:'+(total+1)+'">';
     for(let i=0;i<total;i++){
       const ms=d.rounds[i]||[...Array(d.size/2**(i+1))].map(()=>({}));
-      h+='<div class="bcol"><span class="bt">'+roundName(i,total)+'</span>'+ms.map(x=>'<div class="bm'+(x.a&&x.b&&!x.w?' live':'')+'">'+cell(x.a,x.w)+cell(x.b,x.w,i===0&&x.a&&!x.b)+(x.a&&x.b&&!x.w?'<em>jogando</em>':'')+'</div>').join('')+'</div>';
+      h+='<div class="bcol"><span class="bt">'+roundName(i,total)+'</span>'+ms.map((x,m)=>'<div class="bm'+(x.a&&x.b&&!x.w?' live':'')+'">'+cell(x.a,x.w,false,x.wo)+cell(x.b,x.w,i===0&&x.a&&!x.b,x.wo)+(x.a&&x.b&&!x.w&&!host?'<em>jogando</em>':'')+woBox(x,i,m)+'</div>').join('')+'</div>';
     }
     h+='<div class="bcol"><span class="bt">Campeão</span><div class="bchamp'+(d.champ?' on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 4.5 7l4.5 4 3-7 3 7 4.5-4L21 17zM3.5 18.5h17V21h-17z"/></svg><span>'+(d.champ?esc(tName(d.champ)):'?')+'</span></div></div>';
     h+='</div></div>';
   }
   box.innerHTML=h;
 }
+$('bracket').addEventListener('click',e=>{
+  const a=e.target.closest('[data-wo]'),v=e.target.closest('[data-wov]'),x=e.target.closest('[data-wox]');
+  if(a){T.woOpen=a.dataset.wo;drawBracket();}
+  else if(x){T.woOpen=null;drawBracket();}
+  else if(v){const [r,m,id]=v.dataset.wov.split(':');T.woOpen=null;tWO(T.code,+r,+m,id);drawBracket();}
+});
 
 // Cartão do modo online no painel (só redesenha quando algo muda, para não apagar o que você digita)
 function drawNet(){
@@ -2005,14 +2059,24 @@ function drawNetMini(){
   const box=$('netMini'),show=online()&&NET.ok;
   box.hidden=!show;if(!show)return;
   let t,sub;
-  if(NET.code){t=(inTournRoom()?'Partida do torneio ':'Sala ')+NET.code;sub=netReady()?esc(oppName())+(oppOnline()?' · online':' · offline'):'Esperando adversário';}
+  let woBtn='';
+  if(NET.code){
+    t=(inTournRoom()?'Partida do torneio ':'Sala ')+NET.code;
+    sub=netReady()?esc(oppName())+(oppOnline()?' · online':' · offline'):'Esperando adversário';
+    if(inTournRoom()&&!S.over&&!(netReady()&&oppOnline())){
+      if(!NET.awaySince)NET.awaySince=Date.now();
+      const left=Math.max(0,Math.ceil((WO_WAIT-awayFor())/1000));
+      if(left>0)sub+=' · W.O. em '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+      else{sub=esc(oppName())+' não apareceu';woBtn='<button type="button" class="act main" data-claim>Pedir W.O.</button>';}
+    }else NET.awaySince=0;
+  }
   else if(T.code){t='Torneio '+T.code;sub=T.data?(T.data.status==='lobby'?T.data.players.length+' de '+T.data.size+' jogadores':T.data.status==='done'?'Encerrado':'Em andamento'):'Carregando…';}
   else{t='Jogo online';sub='Crie uma sala ou entre com um código';}
-  const sig=t+'|'+sub+'|'+(NET.code||T.code||'');
+  const sig=t+'|'+sub+'|'+(NET.code||T.code||'')+'|'+woBtn;
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML='<div><b>'+esc(t)+'</b><span>'+sub+'</span></div><button type="button" class="act" data-mini>'+(NET.code||T.code?'Detalhes':'Abrir')+'</button>';
+  box.innerHTML='<div><b>'+esc(t)+'</b><span>'+sub+'</span></div>'+(woBtn||'<button type="button" class="act" data-mini>'+(NET.code||T.code?'Detalhes':'Abrir')+'</button>');
 }
-$('netMini').addEventListener('click',e=>{if(e.target.closest('[data-mini]'))openOnline();});
+$('netMini').addEventListener('click',e=>{if(e.target.closest('[data-mini]'))openOnline();else if(e.target.closest('[data-claim]'))claimWO();});
 
 // ---- Configurações (engrenagem) ----
 let dTab='modo';
