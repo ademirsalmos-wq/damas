@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogo de Damas</title>
-<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com quatro temas (madeira sobre feltro verde, mármore com latão, porcelana azul e boteco, com tampinhas de garrafa numa mesa de bar amarela). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Depois da partida, a análise mostra a precisão de cada jogador e marca golpes, imprecisões e erros, com o melhor lance destacado. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite, com frases rápidas que aparecem em balões sobre o tabuleiro. No modo contra o computador, a IA NOVA aparece como uma esfera holográfica de partículas que comenta a partida com voz ou legenda. Também chamado de checkers ou draughts.">
+<meta name="claude:search" content="Jogo de damas brasileiras contra o computador, com quatro níveis até o Mestre, ou para dois jogadores na mesma tela, com quatro temas (madeira sobre feltro verde, mármore com latão, porcelana azul e boteco, com tampinhas de garrafa numa mesa de bar amarela). As peças deslizam pelas casas com sons de madeira, as capturas em sequência são animadas, há botão de dica, propor empate, desistir, tela de vitória com revisão lance a lance e um placar que fica salvo. Depois da partida, a análise mostra a precisão de cada jogador e marca golpes, imprecisões e erros, com o melhor lance destacado. Inclui captura obrigatória, lei da maioria, dama voadora, histórico de lances com casas numeradas de 1 a 32, desfazer e novo jogo. Também joga online com um amigo por link de convite, com frases rápidas que aparecem em balões sobre o tabuleiro, e torneios mata-mata de 4 ou 8 amigos com chaveamento ao vivo. No modo contra o computador, a IA NOVA aparece como uma esfera holográfica de partículas que comenta a partida com voz ou legenda. Também chamado de checkers ou draughts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -176,6 +176,7 @@ h1{font-weight:800;font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacin
         <button type="button" class="act" id="rvExit">Sair</button>
       </div>
       <div class="card anal" id="anal" hidden></div>
+      <div class="card bracket" id="bracket" hidden></div>
     </div>
 
 <style>
@@ -236,6 +237,32 @@ button.act.ghost.warn{color:var(--gold);border-color:var(--gold)}
 .turn>p{flex:1 1 150px}
 .offer{display:flex;gap:8px;width:100%}
 .offer .act{flex:1}
+.tnew{display:grid;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.tnew b{font-size:16px}
+.tnew>span{font-size:13px;color:var(--mute);margin-top:-6px}
+.tst{margin:0;font-size:15px;line-height:1.45}
+.bracket{display:grid;gap:12px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bhead span{font-size:13px;color:var(--mute)}
+.blobby{display:flex;flex-wrap:wrap;gap:6px}
+.blobby span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:14px}
+.blobby span.me{background:var(--segOn);color:var(--segInk)}
+.blobby span.empty{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.brk{display:grid;grid-template-columns:repeat(var(--n),minmax(118px,1fr));gap:12px;min-width:min-content}
+.bcol{display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.bt{font-size:12px;color:var(--mute);text-align:center}
+.bm{position:relative;display:grid;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+.bm.live{border-color:var(--acc)}
+.bm em{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--acc)}
+.bp{padding:6px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp+.bp{border-top:1px solid var(--line)}
+.bp.win{font-weight:700;color:var(--acc)}
+.bp.lose{color:var(--mute);text-decoration:line-through}
+.bp.me{background:rgba(255,255,255,.06)}
+.bp.tbd,.bp.bye{color:var(--mute);font-style:italic}
+.bchamp{display:grid;justify-items:center;gap:4px;padding:12px 8px;border-radius:12px;border:1px dashed var(--line);text-align:center;color:var(--mute)}
+.bchamp svg{width:30px;height:30px;fill:currentColor}
+.bchamp.on{border:1px solid var(--gold);color:var(--gold);font-weight:700}
 .quick{display:grid;gap:10px}
 .quick .qt{font-size:15px;font-weight:700}
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -815,6 +842,7 @@ function drawPanel(){
   $('modeOnline').hidden=!NET.ok;
   drawNet();
   drawQuick();
+  drawBracket();
   document.documentElement.dataset.skin=cfg.skin;
   AI.panel();
   drawAnal();
@@ -865,12 +893,15 @@ function drawPanel(){
     const ra=$('rAgain'),mine=on&&NET.room&&NET.room.rematch&&NET.room.rematch[NET.id],theirs=on&&NET.room&&NET.room.rematch&&NET.room.rematch[pid(oppColor())];
     ra.disabled=!!mine||(on&&!netReady());
     ra.textContent=on?(mine?'Aguardando…':theirs?'Aceitar revanche':'Revanche'):'Revanche';
+    if(inTournRoom()&&S.over!=='draw'){ra.disabled=false;ra.textContent=T.code?'Voltar ao torneio':'Sair da sala';}
+    else if(inTournRoom())ra.textContent=mine?'Aguardando…':'Desempate';
   }
 }
 
 function render(){
   let opened=false;
   if(S.over&&!S.rec){record();resultOpen=true;opened=true;}
+  if(inTournRoom()&&S.over&&S.over!=='draw')tReport();
   drawBoard();drawPanel();save();maybeCpu();
   if(opened){const f=document.querySelector('.frame').getBoundingClientRect();if(f.top<0||f.bottom>innerHeight)document.querySelector('.frame').scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});}
 }
@@ -1105,7 +1136,7 @@ async function netAttach(code){
   NET.fb.onDisconnect(pres).set(false);
   await NET.fb.set(pres,true);
   NET.unsub=NET.fb.onValue(roomRef(code),snap=>netOnRoom(snap.val()));
-  try{history.replaceState(null,'',roomURL());}catch(_){}
+  try{history.replaceState(null,'',stateURL());}catch(_){}
 }
 function netDetach(){
   if(NET.unsub){NET.unsub();NET.unsub=null;}
@@ -1266,68 +1297,302 @@ function copyText(t,btn){
   try{navigator.clipboard.writeText(t).then(()=>done('Copiado!'),fb);}catch(_){fb();}
 }
 
+// ---- Torneio mata-mata (damas/torneios/CÓDIGO, tudo num texto JSON em "d") ----
+const T={code:null,data:null,unsub:null,size:4,err:'',busy:false,reported:{},joining:false};
+const tRef=c=>NET.fb.ref(NET.db,'damas/torneios/'+c);
+const tName=id=>{const p=T.data&&T.data.players.find(x=>x.id===id);return p?p.n:'?';};
+const inTournRoom=()=>!!(online()&&NET.room&&NET.room.tourn);
+function stateURL(){const u=new URL(location.href);u.search='';u.hash='';if(T.code)u.searchParams.set('torneio',T.code);if(NET.code)u.searchParams.set('sala',NET.code);return u.toString();}
+function tURL(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('torneio',T.code);return u.toString();}
+function saveT(){try{if(T.code)localStorage.setItem('damas-torneio',T.code);else localStorage.removeItem('damas-torneio');}catch(_){}}
+function tMyMatch(){
+  if(!T.data||T.data.status!=='running')return null;
+  const rs=T.data.rounds;
+  for(let r=rs.length-1;r>=0;r--)for(let m=0;m<rs[r].length;m++){const x=rs[r][m];if(!x.w&&x.b&&(x.a===NET.id||x.b===NET.id))return {r,m,x};}
+  return null;
+}
+// Quando todas as partidas da rodada têm vencedor, cria a próxima (ou define o campeão)
+function tAdvance(d,made){
+  for(;;){
+    const last=d.rounds[d.rounds.length-1];
+    if(!last||!last.every(x=>x.w))return;
+    if(last.length===1){d.champ=last[0].w;d.status='done';return;}
+    const nr=[],r=d.rounds.length;
+    for(let i=0;i<last.length;i+=2){
+      const a=last[i].w,b=last[i+1].w,sala=genCode(6);
+      nr.push({a,b,sala,w:null});
+      made.push({sala,a,b,r,m:i/2,na:(d.players.find(p=>p.id===a)||{}).n||'',nb:(d.players.find(p=>p.id===b)||{}).n||''});
+    }
+    d.rounds.push(nr);
+  }
+}
+// Entra na sala da partida, esperando ela ser criada se ainda não existir
+async function tGo(sala){
+  for(let i=0;i<14;i++){
+    try{if((await NET.fb.get(roomRef(sala))).exists())return netJoin(sala);}catch(_){}
+    await wait(500);
+  }
+  setFlash('Não achei a sala da partida. Tente de novo.');
+}
+function tMakeRooms(made){
+  for(const x of made){
+    // só cria se ainda não existir (nunca apaga quem já entrou)
+    NET.fb.runTransaction(roomRef(x.sala),cur=>cur?undefined:{created:Date.now(),players:{w:x.a,b:x.b},names:{[x.a]:x.na,[x.b]:x.nb},s:ser(initial()),seq:0,tourn:T.code+':'+x.r+':'+x.m}).catch(e=>console.error(e));
+  }
+}
+async function tCreate(){
+  const name=netName();if(!name)return;
+  T.busy=true;T.err='';NET.err='';drawNet();
+  if(!await netInit()){T.busy=false;drawNet();return;}
+  try{
+    let code=null;
+    for(let i=0;i<5&&!code;i++){
+      const c=genCode(6);
+      const r=await NET.fb.runTransaction(tRef(c),cur=>{
+        if(cur)return;
+        return {created:Date.now(),d:JSON.stringify({host:NET.id,size:T.size,status:'lobby',players:[{id:NET.id,n:name}],rounds:[],champ:null})};
+      });
+      if(r.committed)code=c;
+    }
+    if(!code)throw new Error('sem código');
+    tAttach(code);
+  }catch(e){console.error(e);T.err='Não deu para criar o torneio. Confira a conexão e as regras do banco.';}
+  T.busy=false;render();
+}
+async function tJoin(code){
+  const name=netName();if(!name)return;
+  T.busy=true;T.err='';NET.err='';drawNet();
+  if(!await netInit()){T.busy=false;drawNet();return;}
+  let why='';
+  try{
+    const r=await NET.fb.runTransaction(tRef(code),cur=>{
+      if(cur===null)return null;
+      why='';
+      let d;try{d=JSON.parse(cur.d);}catch(_){why='Torneio inválido';return;}
+      const me=d.players.find(p=>p.id===NET.id);
+      if(me){me.n=name;cur.d=JSON.stringify(d);return cur;}
+      if(d.status!=='lobby'){why='Este torneio já começou';return;}
+      if(d.players.length>=d.size){why='Este torneio já está lotado';return;}
+      d.players.push({id:NET.id,n:name});
+      cur.d=JSON.stringify(d);return cur;
+    });
+    if(!r.snapshot.exists())T.err='Torneio não encontrado';
+    else if(!r.committed)T.err=why||'Não deu para entrar no torneio';
+    else tAttach(code);
+  }catch(e){console.error(e);T.err='Não deu para entrar no torneio. Confira a conexão.';}
+  T.busy=false;render();
+}
+function tAttach(code){
+  if(T.unsub){T.unsub();T.unsub=null;}
+  T.code=code;T.data=null;saveT();
+  T.unsub=NET.fb.onValue(tRef(code),snap=>tOn(snap.val()));
+  try{history.replaceState(null,'',stateURL());}catch(_){}
+}
+function tLeave(){
+  const code=T.code,id=NET.id;
+  if(T.unsub){T.unsub();T.unsub=null;}
+  if(code&&T.data&&T.data.status==='lobby'){
+    NET.fb.runTransaction(tRef(code),cur=>{if(cur===null)return null;let d;try{d=JSON.parse(cur.d);}catch(_){return;}if(d.status!=='lobby')return;d.players=d.players.filter(p=>p.id!==id);cur.d=JSON.stringify(d);return cur;}).catch(()=>{});
+  }
+  T.code=null;T.data=null;T.err='';saveT();
+  try{const u=new URL(location.href);u.searchParams.delete('torneio');history.replaceState(null,'',u.toString());}catch(_){}
+}
+function tOn(v){
+  if(!v){T.err='O torneio foi encerrado';tLeave();render();return;}
+  try{T.data=JSON.parse(v.d);}catch(_){return;}
+  if(!T.data.players.some(p=>p.id===NET.id)){T.err='Você não está neste torneio';tLeave();render();return;}
+  const mm=tMyMatch();
+  if(mm&&!NET.code&&!T.joining){
+    // sua partida da rodada começou: entra direto na sala
+    T.joining=true;setFlash('Sua partida do torneio começou!');
+    tGo(mm.x.sala).finally(()=>{T.joining=false;});
+  }
+  drawPanel();
+}
+async function tStart(){
+  if(!T.data||T.data.host!==NET.id)return;
+  let made=[];
+  try{
+    const r=await NET.fb.runTransaction(tRef(T.code),cur=>{
+      if(cur===null)return null;
+      let d;try{d=JSON.parse(cur.d);}catch(_){return;}
+      if(d.status!=='lobby'||d.players.length<2)return;
+      made=[];
+      const list=d.players.map(p=>p.id);
+      for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+      const size=list.length<=4?4:8,byes=size-list.length,r0=[];
+      for(let m=0;m<size/2;m++){
+        if(m<byes){const a=list.pop();r0.push({a,b:null,sala:null,w:a});}
+        else{
+          const a=list.pop(),b=list.pop(),sala=genCode(6);
+          r0.push({a,b,sala,w:null});
+          made.push({sala,a,b,r:0,m,na:d.players.find(p=>p.id===a).n,nb:d.players.find(p=>p.id===b).n});
+        }
+      }
+      d.size=size;d.rounds=[r0];d.status='running';
+      tAdvance(d,made);
+      cur.d=JSON.stringify(d);return cur;
+    });
+    if(r.committed)tMakeRooms(made);
+  }catch(e){console.error(e);setFlash('Não deu para começar o torneio');}
+}
+// Fim de uma partida do torneio: registra o vencedor (as duas telas tentam; só a primeira conta)
+async function tReport(){
+  const room=NET.room;if(!room||!room.tourn||!S.over||S.over==='draw')return;
+  const key=NET.code+':'+NET.seq;if(T.reported[key])return;T.reported[key]=1;
+  const [tc,r,m]=room.tourn.split(':');const winner=room.players[S.over];
+  let made=[];
+  try{
+    const res=await NET.fb.runTransaction(tRef(tc),cur=>{
+      if(cur===null)return null;
+      let d;try{d=JSON.parse(cur.d);}catch(_){return;}
+      const x=d.rounds[+r]&&d.rounds[+r][+m];
+      if(!x||x.w||x.sala!==NET.code)return;
+      x.w=winner;made=[];tAdvance(d,made);
+      cur.d=JSON.stringify(d);return cur;
+    });
+    if(res.committed)tMakeRooms(made);
+  }catch(e){console.error(e);}
+}
+function tBack(){netLeave();try{history.replaceState(null,'',stateURL());}catch(_){}render();const mm=tMyMatch();if(mm&&!T.joining){T.joining=true;setFlash('Sua próxima partida já está pronta!');tGo(mm.x.sala).finally(()=>{T.joining=false;});}}
+const roundName=(i,total)=>{const left=total-i;return left===1?'Final':left===2?'Semifinal':left===3?'Quartas':'Rodada '+(i+1);};
+function drawBracket(){
+  const box=$('bracket');
+  const show=online()&&!!T.code&&!!T.data;
+  box.hidden=!show;
+  if(!show)return;
+  const d=T.data,total=Math.log2(d.size||4);
+  let h='<div class="bhead"><b class="at">Torneio '+esc(T.code)+'</b><span>'+(d.status==='lobby'?d.players.length+' de '+d.size+' jogadores':d.status==='done'?'Encerrado':'Em andamento')+'</span></div>';
+  if(d.status==='lobby'){
+    h+='<div class="blobby">'+d.players.map(p=>'<span class="'+(p.id===NET.id?'me':'')+'">'+esc(p.n)+(p.id===d.host?' · anfitrião':'')+'</span>').join('')+[...Array(Math.max(0,d.size-d.players.length))].map(()=>'<span class="empty">vaga livre</span>').join('')+'</div>';
+  }else{
+    const cell=(id,w,bye)=>{
+      if(bye)return '<div class="bp bye">folga</div>';
+      if(!id)return '<div class="bp tbd">a definir</div>';
+      return '<div class="bp'+(w===id?' win':w?' lose':'')+(id===NET.id?' me':'')+'">'+esc(tName(id))+'</div>';
+    };
+    h+='<div class="scroll"><div class="brk" style="--n:'+(total+1)+'">';
+    for(let i=0;i<total;i++){
+      const ms=d.rounds[i]||[...Array(d.size/2**(i+1))].map(()=>({}));
+      h+='<div class="bcol"><span class="bt">'+roundName(i,total)+'</span>'+ms.map(x=>'<div class="bm'+(x.a&&x.b&&!x.w?' live':'')+'">'+cell(x.a,x.w)+cell(x.b,x.w,i===0&&x.a&&!x.b)+(x.a&&x.b&&!x.w?'<em>jogando</em>':'')+'</div>').join('')+'</div>';
+    }
+    h+='<div class="bcol"><span class="bt">Campeão</span><div class="bchamp'+(d.champ?' on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 4.5 7l4.5 4 3-7 3 7 4.5-4L21 17zM3.5 18.5h17V21h-17z"/></svg><span>'+(d.champ?esc(tName(d.champ)):'?')+'</span></div></div>';
+    h+='</div></div>';
+  }
+  box.innerHTML=h;
+}
+
 // Cartão do modo online no painel (só redesenha quando algo muda, para não apagar o que você digita)
 function drawNet(){
   const box=$('net');
   box.hidden=!online();
   if(!online())return;
   let sig,h;
-  if(!NET.code){
-    sig='lobby|'+NET.err+'|'+NET.busy;
+  const tSig=JSON.stringify([T.code,T.data,T.err,T.busy,T.size]);
+  if(!NET.code&&!T.code){
+    sig='lobby|'+NET.err+'|'+NET.busy+'|'+tSig;
+    const busy=NET.busy||T.busy;
     h='<b class="nt">Jogar online</b>'
       +'<label for="netName">Seu nome</label><input id="netName" maxlength="20" autocomplete="nickname" value="'+esc(NET.name)+'">'
-      +'<button type="button" class="act main" data-net="create"'+(NET.busy?' disabled':'')+'>Criar sala e convidar</button>'
-      +'<label for="netCode">Ou entre na sala de um amigo</label>'
-      +'<div class="joinrow"><input id="netCode" maxlength="6" placeholder="Código" autocapitalize="characters" autocomplete="off" value="'+esc(NET.pendingCode||'')+'"><button type="button" class="act" data-net="join"'+(NET.busy?' disabled':'')+'>Entrar</button></div>'
-      +(NET.busy?'<p class="nmsg">Conectando…</p>':'')
-      +(NET.err?'<p class="err">'+esc(NET.err)+'</p>':'');
+      +'<button type="button" class="act main" data-net="create"'+(busy?' disabled':'')+'>Criar sala e convidar</button>'
+      +'<label for="netCode">Ou entre com o código de uma sala ou torneio</label>'
+      +'<div class="joinrow"><input id="netCode" maxlength="6" placeholder="Código" autocapitalize="characters" autocomplete="off" value="'+esc(NET.pendingCode||'')+'"><button type="button" class="act" data-net="join"'+(busy?' disabled':'')+'>Entrar</button></div>'
+      +'<div class="tnew"><b>Torneio entre amigos</b><span>Mata-mata, cada um no seu aparelho</span>'
+      +'<div class="seg tsz"><button type="button" data-net="tsize" data-v="4" aria-pressed="'+(T.size===4)+'">4 jogadores</button><button type="button" data-net="tsize" data-v="8" aria-pressed="'+(T.size===8)+'">8 jogadores</button></div>'
+      +'<button type="button" class="act gold" data-net="tcreate"'+(busy?' disabled':'')+'>Criar torneio</button></div>'
+      +(busy?'<p class="nmsg">Conectando…</p>':'')
+      +(NET.err?'<p class="err">'+esc(NET.err)+'</p>':'')+(T.err?'<p class="err">'+esc(T.err)+'</p>':'');
+  }else if(!NET.code&&T.code){
+    sig='tourn|'+tSig+'|'+NET.err;
+    const d=T.data,host=d&&d.host===NET.id,mm=tMyMatch();
+    const msg='Bora jogar um torneio de damas? Entra aqui: '+tURL();
+    let st='Carregando…';
+    if(d){
+      if(d.status==='lobby')st=host?'Mande o link para os amigos. Quando todos entrarem, comece o torneio.':'Aguardando o anfitrião começar o torneio.';
+      else if(d.status==='done')st=d.champ===NET.id?'Você é o campeão do torneio!':'Torneio encerrado. Campeão: '+esc(tName(d.champ))+'.';
+      else if(mm)st='Sua partida: contra '+esc(tName(mm.x.a===NET.id?mm.x.b:mm.x.a))+'.';
+      else{
+        const out=d.rounds.some(rr=>rr.some(x=>x.w&&x.w!==NET.id&&(x.a===NET.id||x.b===NET.id)));
+        st=out?'Você foi eliminado. Acompanhe o chaveamento.':'Você avançou! Aguardando a próxima rodada.';
+      }
+    }
+    h='<div class="roomcode"><span>Torneio</span><strong>'+esc(T.code)+'</strong></div>'
+      +'<p class="tst">'+st+'</p>'
+      +(d&&d.status==='lobby'?'<div class="btns"><button type="button" class="act" data-net="tcopy">Copiar link</button><a class="act wa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a></div>':'')
+      +(d&&d.status==='lobby'&&host?'<button type="button" class="act main" data-net="tstart"'+(d.players.length<2?' disabled':'')+'>Começar torneio ('+d.players.length+' jogadores)</button>':'')
+      +(mm?'<button type="button" class="act main" data-net="tplay">Jogar minha partida</button>':'')
+      +'<button type="button" class="act ghost" data-net="tleave">Sair do torneio</button>'
+      +(T.err?'<p class="err">'+esc(T.err)+'</p>':'');
   }else{
     const row=c=>{
       const id=pid(c),me=id===NET.id,on=!!(id&&NET.room&&NET.room.presence&&NET.room.presence[id]);
       return '<div><i class="dot '+c+'"></i><span>'+(id?esc(nameOf(id)||'Jogador')+(me?' (você)':''):'aguardando…')+'</span>'+(id?'<em class="'+(on?'on':'')+'">'+(on?'online':'offline')+'</em>':'')+'</div>';
     };
-    sig='room|'+NET.code+'|'+JSON.stringify([NET.room&&NET.room.players,NET.room&&NET.room.names,NET.room&&NET.room.presence])+'|'+NET.err;
+    const tr=inTournRoom();
+    sig='room|'+NET.code+'|'+tr+'|'+JSON.stringify([NET.room&&NET.room.players,NET.room&&NET.room.names,NET.room&&NET.room.presence])+'|'+NET.err;
     const msg='Bora jogar damas? Entra na minha sala: '+roomURL();
-    h='<div class="roomcode"><span>Sala</span><strong>'+esc(NET.code)+'</strong></div>'
+    h='<div class="roomcode"><span>'+(tr?'Partida do torneio':'Sala')+'</span><strong>'+esc(NET.code)+'</strong></div>'
       +'<div class="plist">'+row('w')+row('b')+'</div>'
-      +'<div class="btns"><button type="button" class="act" data-net="copy">Copiar link</button><a class="act wa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a></div>'
-      +'<button type="button" class="act ghost" data-net="leave">Sair da sala</button>'
+      +(tr?'':'<div class="btns"><button type="button" class="act" data-net="copy">Copiar link</button><a class="act wa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a></div>')
+      +(tr&&T.code?'<button type="button" class="act ghost" data-net="tback">Voltar ao torneio</button>':'<button type="button" class="act ghost" data-net="leave">Sair da sala</button>')
       +(NET.err?'<p class="err">'+esc(NET.err)+'</p>':'');
   }
   if(sig===NET.sig)return;
   NET.sig=sig;box.innerHTML=h;
 }
+async function netJoinAny(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6){NET.err='O código tem 6 letras e números';NET.sig='';drawPanel();return;}
+  if(!netName())return;
+  NET.busy=true;NET.err='';T.err='';drawNet();
+  if(!await netInit()){NET.busy=false;drawNet();return;}
+  let isT=false;
+  try{isT=(await NET.fb.get(tRef(code))).exists();}catch(_){}
+  NET.busy=false;
+  if(isT)tJoin(code);else netJoin(code);
+}
 $('net').addEventListener('click',e=>{
   const b=e.target.closest('[data-net]');if(!b)return;
   const a=b.dataset.net;
   if(a==='create')netCreate();
-  else if(a==='join'){NET.pendingCode=$('netCode').value;netJoin(NET.pendingCode);}
+  else if(a==='join'){NET.pendingCode=$('netCode').value;netJoinAny(NET.pendingCode);}
   else if(a==='copy')copyText(roomURL(),b);
   else if(a==='leave'){netLeave();render();}
+  else if(a==='tsize'){T.size=Number(b.dataset.v);NET.sig='';drawNet();}
+  else if(a==='tcreate')tCreate();
+  else if(a==='tstart')tStart();
+  else if(a==='tcopy')copyText(tURL(),b);
+  else if(a==='tplay'){const mm=tMyMatch();if(mm)tGo(mm.x.sala);}
+  else if(a==='tleave'){tLeave();render();}
+  else if(a==='tback')tBack();
 });
 $('net').addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
-  if(e.target.id==='netCode'){NET.pendingCode=e.target.value;netJoin(NET.pendingCode);}
+  if(e.target.id==='netCode'){NET.pendingCode=e.target.value;netJoinAny(NET.pendingCode);}
 });
 $('net').addEventListener('input',e=>{if(e.target.id==='netName')NET.name=e.target.value;if(e.target.id==='netCode')NET.pendingCode=e.target.value;});
 
-// Ao abrir: link de convite (?sala=CÓDIGO) ou volta para a sala em que você estava
+// Ao abrir: link de convite (?sala= ou ?torneio=) ou volta para onde você estava
 function netBoot(){
   if(!NET.ok)return;
   try{NET.name=localStorage.getItem('damas-nome')||'';}catch(_){}
   NET.sig='';drawNet();
-  let code=null;
-  try{code=new URL(location.href).searchParams.get('sala');}catch(_){}
-  let saved=null;try{saved=localStorage.getItem('damas-sala');}catch(_){}
-  if(code){
+  let code=null,tcode=null;
+  try{const q=new URL(location.href).searchParams;code=q.get('sala');tcode=q.get('torneio');}catch(_){}
+  let saved=null,savedT=null;try{saved=localStorage.getItem('damas-sala');savedT=localStorage.getItem('damas-torneio');}catch(_){}
+  if(tcode){
+    cfg.mode='online';NET.pendingCode=tcode.toUpperCase();
+    if(NET.name)tJoin(NET.pendingCode);
+    else{NET.err='Digite seu nome e clique em Entrar';render();}
+  }else if(code){
     cfg.mode='online';NET.pendingCode=code.toUpperCase();
     if(NET.name)netJoin(NET.pendingCode);
     else{NET.err='Digite seu nome e clique em Entrar';render();}
-  }else if(saved&&cfg.mode==='online'&&NET.name){
-    NET.pendingCode=saved;netJoin(saved);
+  }else if(cfg.mode==='online'&&NET.name){
+    if(savedT)tJoin(savedT);
+    else if(saved){NET.pendingCode=saved;netJoin(saved);}
   }
 }
-
 
 
 // ---- NOVA: a IA do modo computador (esfera holográfica + falas) ----
@@ -1673,7 +1938,7 @@ $('rAnal').addEventListener('click',()=>{goReview(Infinity);startAnalysis();});
 // ---- Botões ----
 function newGame(){cancel();S=initial();hist=[];sel=null;review=null;posStates=[];resultOpen=false;render();if(cfg.mode==='cpu')AI.start();}
 $('reset').addEventListener('click',newGame);
-$('rAgain').addEventListener('click',()=>{if(online())netRematch();else newGame();});
+$('rAgain').addEventListener('click',()=>{if(inTournRoom()&&S.over!=='draw'){if(T.code)tBack();else{netLeave();render();}}else if(online())netRematch();else newGame();});
 $('rReview').addEventListener('click',()=>goReview(Infinity));
 $('rClose').addEventListener('click',()=>{resultOpen=false;drawPanel();});
 
